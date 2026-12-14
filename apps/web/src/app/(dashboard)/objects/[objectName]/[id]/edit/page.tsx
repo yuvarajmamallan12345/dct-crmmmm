@@ -36,12 +36,12 @@ export default function ObjectEditPage() {
   const [isRecordLoading, setIsRecordLoading] = React.useState(true);
 
   React.useEffect(() => {
-    loadMetadata();
+    loadMetadata().catch((error) => console.error("Unexpected metadata load failure:", error));
   }, [objectName]);
 
   React.useEffect(() => {
     if (metadata) {
-      loadRecord();
+      loadRecord().catch((error) => console.error("Unexpected record load failure:", error));
     }
   }, [metadata, recordId]);
 

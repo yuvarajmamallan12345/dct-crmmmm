@@ -51,7 +51,7 @@ export function measureGridStride(
   if (grid && typeof window !== "undefined") {
     const style = window.getComputedStyle(grid);
     const padding =
-      (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+      (Number.parseFloat(style.paddingLeft) || 0) + (Number.parseFloat(style.paddingRight) || 0);
     width = grid.clientWidth - padding;
   }
   if (!width || columns < 1) {

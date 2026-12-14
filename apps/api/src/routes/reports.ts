@@ -116,7 +116,7 @@ router.get('/field-values', authorize('Report', 'read'), async (req: AuthRequest
         }
         const records = await getAllApprovalObjectRecords(req.tenantId!, source, access.ownerIds);
         const values = [...new Set(records.map((record) => record.data[fieldName as keyof typeof record.data])
-          .filter((value): value is string => typeof value === 'string' && value !== ''))].sort();
+          .filter((value): value is string => typeof value === 'string' && value !== ''))].sort((a, b) => a.localeCompare(b));
         return res.json({ success: true, data: values });
       }
       const customField = definition?.fields[0];
@@ -154,7 +154,11 @@ router.get('/field-values', authorize('Report', 'read'), async (req: AuthRequest
       ? { customFields: true }
       : selectPath(field.path);
     const records = await delegate.findMany({ where, select, take: 1000 });
-    const values = [...new Set(records.map((record: any) => getValue(record, field.path)).filter((value: unknown) => value !== null && value !== undefined && value !== ''))].sort();
+    const values = [...new Set(records.map((record: any) => getValue(record, field.path)).filter((value: unknown) => value !== null && value !== undefined && value !== ''))]
+      .sort((a, b) => {
+        if (typeof a === 'number' && typeof b === 'number') return a - b;
+        return String(a).localeCompare(String(b));
+      });
     res.json({ success: true, data: values });
   } catch (error: any) {
     console.error('Get report field values error:', error);

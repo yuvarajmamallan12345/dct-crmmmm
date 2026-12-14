@@ -52,11 +52,22 @@ function tokenize(expression: string): { ok: true; tokens: Token[] } | { ok: fal
 }
 
 function normalizeTokens(tokens: Token[]) {
-  return tokens
-    .map((token) => (token.type === 'NUM' ? String(token.value) : token.type === 'LPAREN' ? '(' : token.type === 'RPAREN' ? ')' : token.type))
-    .join(' ')
-    .replace(/\(\s+/g, '(')
-    .replace(/\s+\)/g, ')');
+  const parts: string[] = [];
+  let previousType: Token['type'] | undefined;
+  for (const token of tokens) {
+    if (previousType && previousType !== 'LPAREN' && token.type !== 'RPAREN') parts.push(' ');
+    parts.push(
+      token.type === 'NUM'
+        ? String(token.value)
+        : token.type === 'LPAREN'
+          ? '('
+          : token.type === 'RPAREN'
+            ? ')'
+            : token.type,
+    );
+    previousType = token.type;
+  }
+  return parts.join('');
 }
 
 class Parser {

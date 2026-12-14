@@ -353,7 +353,7 @@ export function FieldRenderer({
             type="number"
             step="1"
             value={value ?? ""}
-            onChange={(e) => onChange(e.target.value ? parseInt(e.target.value, 10) : null)}
+            onChange={(e) => onChange(e.target.value ? Number.parseInt(e.target.value, 10) : null)}
             disabled={isDisabled}
           />
         );

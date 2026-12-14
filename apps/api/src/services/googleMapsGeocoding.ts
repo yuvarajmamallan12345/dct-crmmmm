@@ -24,8 +24,11 @@ function readablePlace(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
   if (!trimmed) return undefined;
   if (/^ward\s+\d+[a-z]?$/i.test(trimmed)) return undefined;
-  const zone = trimmed.match(/^zone\s+\d+[a-z]?\s+(.+)$/i);
-  if (zone?.[1]?.trim()) return zone[1].trim();
+  const zonePrefix = /^zone\s+\d+[a-z]?\s+/i.exec(trimmed);
+  if (zonePrefix) {
+    const place = trimmed.slice(zonePrefix[0].length).trim();
+    if (place && !/[\r\n\u2028\u2029]/.test(place)) return place;
+  }
   if (/^zone\s+\d+[a-z]?$/i.test(trimmed)) return undefined;
   return trimmed;
 }

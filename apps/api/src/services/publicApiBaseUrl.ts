@@ -28,6 +28,30 @@ function firstHeaderValue(value?: string) {
   return (value || '').split(',')[0]?.trim() || '';
 }
 
+function isAsciiDigit(value: string | undefined): value is string {
+  return value !== undefined && value >= '0' && value <= '9';
+}
+
+function isAsciiDigits(value: string) {
+  if (!value) return false;
+  for (const character of value) {
+    if (!isAsciiDigit(character)) return false;
+  }
+  return true;
+}
+
+function ipv4Parts(host: string): number[] | null {
+  const octets = host.split('.');
+  if (octets.length !== 4 || octets.some((octet) => octet.length > 3 || !isAsciiDigits(octet))) return null;
+  return octets.map(Number);
+}
+
+function stripTrailingSlashes(value: string) {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') end -= 1;
+  return value.slice(0, end);
+}
+
 function splitHost(value: string): HostParts | null {
   const raw = value.trim();
   if (!raw || raw.includes('/') || raw.includes(' ') || raw.includes('@')) return null;
@@ -38,22 +62,26 @@ function splitHost(value: string): HostParts | null {
     const rest = raw.slice(end + 1);
     if (rest && !rest.startsWith(':')) return null;
     const port = rest.slice(1);
-    if (port && (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535)) return null;
+    if (port && (!isAsciiDigits(port) || Number(port) < 1 || Number(port) > 65535)) return null;
     return { hostname, port: port || undefined };
   }
   const colon = raw.lastIndexOf(':');
   if (colon > -1 && raw.indexOf(':') === colon) {
     const hostname = raw.slice(0, colon);
     const port = raw.slice(colon + 1);
-    if (!hostname || !/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) return null;
+    if (!hostname || !isAsciiDigits(port) || Number(port) < 1 || Number(port) > 65535) return null;
     return { hostname, port };
   }
-  if (!/^[a-zA-Z0-9.-]+$/.test(raw)) return null;
+  for (const character of raw) {
+    const isAsciiLetter = (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z');
+    if (!isAsciiLetter && !isAsciiDigit(character) && character !== '.' && character !== '-') return null;
+  }
   return { hostname: raw };
 }
 
 function protocolOf(value?: string) {
-  const protocol = firstHeaderValue(value).toLowerCase().replace(/:$/, '');
+  const header = firstHeaderValue(value).toLowerCase();
+  const protocol = header.endsWith(':') ? header.slice(0, -1) : header;
   return protocol === 'https' ? 'https' : 'http';
 }
 
@@ -66,14 +94,18 @@ function originFrom(protocol: string, parts: HostParts) {
 }
 
 export function isPrivateApiHost(hostname: string) {
-  const host = hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
+  let host = hostname.toLowerCase();
+  if (host.startsWith('[')) host = host.slice(1);
+  if (host.endsWith(']')) host = host.slice(0, -1);
+  if (host.endsWith('.')) host = host.slice(0, -1);
   if (host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '0.0.0.0') return true;
   if (host.endsWith('.local')) return true;
-  const mappedIpv4 = host.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/)?.[1];
-  if (mappedIpv4) return isPrivateApiHost(mappedIpv4);
-  const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  const mappedIpv4Prefix = '::ffff:';
+  const mappedIpv4 = host.startsWith(mappedIpv4Prefix) ? ipv4Parts(host.slice(mappedIpv4Prefix.length)) : null;
+  if (mappedIpv4) return isPrivateApiHost(host.slice(mappedIpv4Prefix.length));
+  const ipv4 = ipv4Parts(host);
   if (ipv4) {
-    const [a, b, c, d] = ipv4.slice(1).map(Number);
+    const [a, b, c, d] = ipv4;
     if ([a, b, c, d].some((part) => part > 255)) return true;
     return a === 10
       || a === 127
@@ -100,7 +132,7 @@ function envOrigin(value?: string): { baseUrl: string; parts: HostParts } | null
     ) return null;
     const parts = splitHost(url.host);
     if (!parts) return null;
-    const path = url.pathname.replace(/\/+$/, '');
+    const path = stripTrailingSlashes(url.pathname);
     return { baseUrl: `${originFrom(url.protocol.replace(':', ''), parts)}${path}`, parts };
   } catch {
     return null;

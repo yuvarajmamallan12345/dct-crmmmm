@@ -124,7 +124,7 @@ export default function LayoutDrivenForm({
       setFields(propFields);
     }
     if (!propLayout || !propFields) {
-      loadData();
+      loadData().catch((error) => console.error("Unexpected layout data load failure:", error));
     }
   }, [objectName, propLayout, propFields]);
 
@@ -239,8 +239,8 @@ export default function LayoutDrivenForm({
     try {
       await onSaveLayout(layoutDraft);
       setIsEditingLayout(false);
-    } catch {
-      return;
+    } catch (error) {
+      console.error("Failed to save layout draft:", error);
     } finally {
       setIsSavingLayout(false);
     }
@@ -550,7 +550,7 @@ export default function LayoutDrivenForm({
                       <Button type="button" size="sm" variant="outline" className="h-7 border-sky-200 px-2 text-[11px] text-[#1479a8]" onClick={() => setIsEditingLayout(false)} disabled={isSavingLayout}>
                         <X className="mr-1 h-3 w-3" />Cancel
                       </Button>
-                      <Button type="button" size="sm" className="h-7 px-2 text-[11px]" onClick={() => void saveLayoutDraft()} disabled={isSavingLayout}>
+                      <Button type="button" size="sm" className="h-7 px-2 text-[11px]" onClick={() => saveLayoutDraft().catch((error) => console.error("Unexpected layout save failure:", error))} disabled={isSavingLayout}>
                         <Save className="mr-1 h-3 w-3" />{isSavingLayout ? "Saving..." : "Save"}
                       </Button>
                     </div>

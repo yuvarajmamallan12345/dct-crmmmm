@@ -173,7 +173,7 @@ export async function seedUnitFieldsForTenant(
         .filter((value): value is string => typeof value === 'string' && value.trim() !== '')
         .map((value) => value.trim()),
     );
-    for (const [displayOrder, value] of [...facingValues].sort().entries()) {
+    for (const [displayOrder, value] of [...facingValues].sort((a, b) => a.localeCompare(b)).entries()) {
       await tx.picklistValue.upsert({
         where: { fieldId_value: { fieldId: facingField.id, value } },
         create: {

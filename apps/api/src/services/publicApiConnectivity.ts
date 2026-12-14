@@ -26,7 +26,9 @@ export async function testPublicApiConnectivity(
     if (nodeEnv === 'production' && isPrivateApiHost(origin.hostname)) {
       return { ok: false, status: null, reason: 'The resolved API host is private and cannot be tested as a public endpoint.' };
     }
-    const basePath = origin.pathname.replace(/\/+$/, '');
+    let pathEnd = origin.pathname.length;
+    while (pathEnd > 0 && origin.pathname[pathEnd - 1] === '/') pathEnd -= 1;
+    const basePath = origin.pathname.slice(0, pathEnd);
     healthUrl = new URL(`${basePath}/api/health`, origin.origin);
   } catch {
     return { ok: false, status: null, reason: 'No valid public API base URL is available.' };

@@ -378,7 +378,7 @@ export default function ProjectsPage() {
         setIsLoading(false);
       }
     };
-    fetchProjects();
+    fetchProjects().catch((error) => console.error("Unexpected project load failure:", error));
   }, [currentPage, listViews.ready, listViews.queryKey, toast]);
 
   return (
@@ -546,7 +546,7 @@ export default function ProjectsPage() {
               disabled={isDeletingProject}
               onClick={(event) => {
                 event.preventDefault();
-                void deleteProject();
+                deleteProject().catch((error) => console.error("Unexpected project deletion failure:", error));
               }}
             >
               {isDeletingProject ? "Deleting..." : "Delete project"}

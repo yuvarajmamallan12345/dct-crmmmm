@@ -5,7 +5,8 @@ const SESSION_TOKEN_KEY = 'crm-session-token';
 const SESSION_LAST_ACTIVITY_KEY = 'crm-session-last-activity';
 const AUTH_EVENT_CHANNEL_NAME = 'crm-auth-session';
 const AUTH_EVENT_STORAGE_KEY = 'crm-auth-session-event';
-const AUTH_EVENT_SOURCE_ID = `${Date.now()}-${Math.random()}`;
+const createAuthEventId = () => `${Date.now()}-${globalThis.crypto.randomUUID()}`;
+const AUTH_EVENT_SOURCE_ID = createAuthEventId();
 export const SESSION_ACTIVITY_STORAGE_PREFIX = `${SESSION_LAST_ACTIVITY_KEY}:`;
 export const SUPERADMIN_SESSION_KEY = 'crm-superadmin-session';
 export const IMPERSONATION_META_KEY = 'crm-impersonation-meta';
@@ -163,7 +164,7 @@ export type AuthSessionEvent = 'logout' | 'session-changed';
 
 export function broadcastAuthSessionEvent(type: AuthSessionEvent): void {
   if (typeof window === 'undefined') return;
-  const event = { type, id: `${Date.now()}-${Math.random()}`, sourceId: AUTH_EVENT_SOURCE_ID };
+  const event = { type, id: createAuthEventId(), sourceId: AUTH_EVENT_SOURCE_ID };
   if (typeof BroadcastChannel !== 'undefined') {
     authBroadcastChannel ??= new BroadcastChannel(AUTH_EVENT_CHANNEL_NAME);
     authBroadcastChannel.postMessage(event);
@@ -487,7 +488,9 @@ api.interceptors.response.use(
           config.headers?.set('Authorization', `Bearer ${refreshed.token}`);
           return api.request(config);
         }
-        if (refreshed.error) return Promise.reject(refreshed.error);
+        if (refreshed.error) {
+          throw refreshed.error instanceof Error ? refreshed.error : new Error(String(refreshed.error));
+        }
         if (refreshed.invalid && !recoverImpersonationFailure()) {
           redirectAfterInvalidSession(failedToken);
         }

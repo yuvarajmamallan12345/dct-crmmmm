@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { PRIVATE_API_URL_WARNING, getPublicApiBaseUrl } from './publicApiBaseUrl';
+import { isPrivateApiHost, PRIVATE_API_URL_WARNING, getPublicApiBaseUrl } from './publicApiBaseUrl';
 
 describe('public API base URL', () => {
+  it('detects private IPv4-mapped IPv6 hosts', () => {
+    expect(isPrivateApiHost('::ffff:192.168.1.12')).toBe(true);
+    expect(isPrivateApiHost('::ffff:8.8.8.8')).toBe(false);
+  });
+
   it('uses PUBLIC_API_BASE_URL and preserves a configured proxy path', () => {
     const resolved = getPublicApiBaseUrl({
       nodeEnv: 'production',

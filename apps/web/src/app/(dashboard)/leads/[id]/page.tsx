@@ -349,6 +349,10 @@ function callEndOneMinuteAfter(startValue: string) {
   return dateTimeInputValue(new Date(start.getTime() + 60_000));
 }
 
+function logUnexpectedAsyncError(error: unknown) {
+  console.error("Unexpected asynchronous failure on Lead page:", error);
+}
+
 export default function LeadDetailPage() {
   const params = useParams();
   useRecordView("LEAD", typeof params.id === "string" ? params.id : "");
@@ -709,9 +713,9 @@ export default function LeadDetailPage() {
     const refreshFromDialpad = (event: Event) => {
       const detail = (event as CustomEvent<{ leadId?: string }>).detail;
       if (detail?.leadId !== leadId) return;
-      void fetchCallDetails();
+      fetchCallDetails().catch(logUnexpectedAsyncError);
       setDialpadRefresh((value) => value + 1);
-      void leadApi.get(leadId).then((response) => {
+      leadApi.get(leadId).then((response) => {
         if (response.data.success && response.data.data) {
           setLead((current) => current ? { ...current, ...response.data.data } : response.data.data);
         }
@@ -985,14 +989,14 @@ export default function LeadDetailPage() {
   }, []);
 
   React.useEffect(() => {
-    fetchLead();
+    fetchLead().catch(logUnexpectedAsyncError);
   }, [fetchLead]);
 
   React.useEffect(() => {
     let active = true;
     const refreshLayout = () => {
       if (document.visibilityState !== "visible") return;
-      void objectManagerApi.resolveLayout("Lead")
+      objectManagerApi.resolveLayout("Lead")
         .then((response) => {
           if (active && response.data?.success && response.data.data) {
             setLayout(response.data.data);
@@ -1011,30 +1015,30 @@ export default function LeadDetailPage() {
 
   React.useEffect(() => {
     if (activeTab === "audit-history" && auditLogs.length === 0 && !auditLoading) {
-      fetchAuditHistory(1);
+      fetchAuditHistory(1).catch(logUnexpectedAsyncError);
     }
   }, [activeTab, auditLogs.length, auditLoading, fetchAuditHistory]);
 
   React.useEffect(() => {
     if (activeTab === "enquiries") {
-      void fetchEnquiries();
+      fetchEnquiries().catch(logUnexpectedAsyncError);
     }
   }, [activeTab, fetchEnquiries]);
 
   React.useEffect(() => {
     if (activeTab === "call-details") {
-      void fetchCallDetails();
+      fetchCallDetails().catch(logUnexpectedAsyncError);
     }
   }, [activeTab, fetchCallDetails]);
 
   React.useEffect(() => {
     if (siteVisitDialogOpen || revisitDialogOpen) {
-      void loadProjects();
+      loadProjects().catch(logUnexpectedAsyncError);
     }
   }, [siteVisitDialogOpen, revisitDialogOpen, loadProjects]);
 
   React.useEffect(() => {
-    if (lead?.projectId && !lead.project?.name) void loadProjects();
+    if (lead?.projectId && !lead.project?.name) loadProjects().catch(logUnexpectedAsyncError);
   }, [lead?.projectId, lead?.project?.name, loadProjects]);
 
   const isLeadCustomField = (fieldName: string) => {
@@ -1106,7 +1110,7 @@ export default function LeadDetailPage() {
     setEditingFieldName(fieldName);
     setActiveTab("overview");
     setIsEditing(true);
-    if (fieldName === "projectId") void loadProjects();
+    if (fieldName === "projectId") loadProjects().catch(logUnexpectedAsyncError);
   };
 
   const cancelEdit = () => {
@@ -1154,7 +1158,7 @@ export default function LeadDetailPage() {
       await fetchLead();
       setStickyNotesRefresh((current) => current + 1);
       if (activeTab === "audit-history") {
-        fetchAuditHistory(1);
+        await fetchAuditHistory(1);
       }
     } catch (err: any) {
       const message =
@@ -1188,7 +1192,7 @@ export default function LeadDetailPage() {
     setPushSvcPossession(stringValue("svc_possession"));
     setPushSvcReasonToBuy(stringValue("svc_reason_to_buy"));
     setPushSvcDialogOpen(true);
-    void loadProjects();
+    loadProjects().catch(logUnexpectedAsyncError);
   };
 
   const togglePushSvcSelection = (
@@ -1297,7 +1301,7 @@ export default function LeadDetailPage() {
     setPushSvcDialogOpen(false);
     setPushSvcReason("");
     if (activeTab === "audit-history") {
-      fetchAuditHistory(1);
+      await fetchAuditHistory(1);
     }
     setIsActionLoading(false);
   };
@@ -1313,7 +1317,7 @@ export default function LeadDetailPage() {
       projectId: lead.projectId || lead.project?.id || "",
     });
     setPushSvcLeadEditing(true);
-    void loadProjects();
+    loadProjects().catch(logUnexpectedAsyncError);
   };
 
   const savePushSvcLeadEdit = async () => {
@@ -1350,7 +1354,7 @@ export default function LeadDetailPage() {
       setPushSvcLeadEditing(false);
       toast({ title: "Success", description: "Lead information updated successfully." });
       if (activeTab === "audit-history") {
-        void fetchAuditHistory(1);
+        await fetchAuditHistory(1);
       }
     } catch (err: any) {
       toast({
@@ -1378,7 +1382,7 @@ export default function LeadDetailPage() {
       await fetchLead();
       setStickyNotesRefresh((current) => current + 1);
       if (activeTab === "audit-history") {
-        fetchAuditHistory(1);
+        await fetchAuditHistory(1);
       }
     } catch (err: any) {
       toast({ title: "Error", description: err?.response?.data?.error || "Failed to move to recovery", variant: "destructive" as any });
@@ -1436,7 +1440,7 @@ export default function LeadDetailPage() {
       setSiteVisitDialogOpen(false);
       setSiteVisitForm(emptySiteVisitScheduleFormValue());
       if (activeTab === "audit-history") {
-        fetchAuditHistory(1);
+        await fetchAuditHistory(1);
       }
     } catch (err: any) {
       toast({ title: "Error", description: err?.response?.data?.error || err?.message || "Failed to schedule site visit", variant: "destructive" as any });
@@ -1467,7 +1471,7 @@ export default function LeadDetailPage() {
       await fetchLead();
       setStickyNotesRefresh((current) => current + 1);
       if (activeTab === "audit-history") {
-        fetchAuditHistory(1);
+        await fetchAuditHistory(1);
       }
     } catch (err: any) {
       toast({ title: "Error", description: err?.response?.data?.error || "Failed to create follow-up", variant: "destructive" as any });
@@ -1493,7 +1497,7 @@ export default function LeadDetailPage() {
       await fetchLead();
       setStickyNotesRefresh((current) => current + 1);
       if (activeTab === "audit-history") {
-        fetchAuditHistory(1);
+        await fetchAuditHistory(1);
       }
     } catch (err: any) {
       toast({ title: "Error", description: err?.response?.data?.error || "Failed to create follow-up", variant: "destructive" as any });
@@ -1517,7 +1521,7 @@ export default function LeadDetailPage() {
       await fetchLead();
       setStickyNotesRefresh((current) => current + 1);
       if (activeTab === "audit-history") {
-        fetchAuditHistory(1);
+        await fetchAuditHistory(1);
       }
     } catch (err: any) {
       toast({ title: "Error", description: err?.response?.data?.error || "Failed to add note", variant: "destructive" as any });
@@ -1615,7 +1619,7 @@ export default function LeadDetailPage() {
       await fetchLead();
       setStickyNotesRefresh((current) => current + 1);
       if (activeTab === "audit-history") {
-        fetchAuditHistory(1);
+        await fetchAuditHistory(1);
       }
     } catch (err: any) {
       toast({ title: "Error", description: err?.response?.data?.error || "Failed to create revisit", variant: "destructive" as any });
@@ -1643,7 +1647,7 @@ export default function LeadDetailPage() {
       await fetchLead();
       setStickyNotesRefresh((current) => current + 1);
       if (activeTab === "audit-history") {
-        fetchAuditHistory(1);
+        await fetchAuditHistory(1);
       }
     } catch (err: any) {
       toast({ title: "Error", description: err?.response?.data?.error || "Failed to cancel site visit", variant: "destructive" as any });
@@ -1688,7 +1692,7 @@ export default function LeadDetailPage() {
       setCompleteSvTime("");
       setCompleteSvRating("");
       setStickyNotesRefresh((current) => current + 1);
-      if (activeTab === "audit-history") fetchAuditHistory(1);
+      if (activeTab === "audit-history") await fetchAuditHistory(1);
     } catch (err: any) {
       toast({ title: "Error", description: err?.response?.data?.error || err?.message || "Failed to complete site visit", variant: "destructive" as any });
     } finally {
@@ -1902,7 +1906,7 @@ export default function LeadDetailPage() {
         <p role="alert" className="text-muted-foreground">{loadError || "Lead not found"}</p>
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => router.push("/leads")}>Back to Leads</Button>
-          <Button variant="outline" onClick={() => void fetchLead()}>Retry</Button>
+          <Button variant="outline" onClick={() => fetchLead().catch(logUnexpectedAsyncError)}>Retry</Button>
         </div>
       </div>
     );
@@ -1922,28 +1926,37 @@ export default function LeadDetailPage() {
   const placeCall = async (phoneField: DialpadCallField) => {
     if (callingField) return;
     setCallingField(phoneField);
-    const result = await requestLeadCall({
-      leadId: lead.id,
-      phoneField,
-      leadName: leadDisplayName || lead.company || lead.leadNumber || "Lead",
-    });
-    const notice = dialpadCallToast(result, Boolean(isAdmin || isSuperAdmin));
-    toast({
-      title: notice.title,
-      description: notice.description,
-      variant: notice.variant,
-      action: notice.showSettingsLink ? (
-        <ToastAction altText="Open telephony settings" onClick={() => router.push("/setup/integrations/telephony")}>
-          Open telephony settings
-        </ToastAction>
-      ) : undefined,
-    });
-    if (result.ok) {
-      void fetchLead();
-      notifyLeadListUpdated();
+    try {
+      const result = await requestLeadCall({
+        leadId: lead.id,
+        phoneField,
+        leadName: leadDisplayName || lead.company || lead.leadNumber || "Lead",
+      });
+      const notice = dialpadCallToast(result, Boolean(isAdmin || isSuperAdmin));
+      toast({
+        title: notice.title,
+        description: notice.description,
+        variant: notice.variant,
+        action: notice.showSettingsLink ? (
+          <ToastAction altText="Open telephony settings" onClick={() => router.push("/setup/integrations/telephony")}>
+            Open telephony settings
+          </ToastAction>
+        ) : undefined,
+      });
+      if (result.ok) {
+        await fetchLead();
+        notifyLeadListUpdated();
+      }
+      if (result.callDetailId) await fetchCallDetails();
+    } catch (error) {
+      toast({
+        title: "Unable to place call",
+        description: error instanceof Error ? error.message : "The call request failed unexpectedly.",
+        variant: "destructive",
+      });
+    } finally {
+      setCallingField(null);
     }
-    if (result.callDetailId) void fetchCallDetails();
-    setCallingField(null);
   };
   const leadProjectOptions = lead.project && !projects.some((project) => project.id === lead.project?.id)
     ? [...projects, { ...lead.project, isActive: false }]
@@ -1960,7 +1973,7 @@ export default function LeadDetailPage() {
       return (
         <div role="alert" className="flex items-center justify-between gap-3 text-sm text-destructive">
           <span>{projectsError}</span>
-          <Button type="button" variant="outline" size="sm" onClick={() => void loadProjects(true)}>
+          <Button type="button" variant="outline" size="sm" onClick={() => loadProjects(true).catch(logUnexpectedAsyncError)}>
             Retry
           </Button>
         </div>
@@ -2007,7 +2020,7 @@ export default function LeadDetailPage() {
                 <div className="min-w-0">
                   <p className="text-[10px] leading-4 text-slate-500">Phone</p>
                   {canCall && isValidTelephonyNumber(lead.phone || lead.mobile, lead.countryCode) ? (
-                    <button type="button" className="truncate text-left text-[12px] font-medium leading-4 text-[#1479a8] hover:underline disabled:opacity-60" disabled={Boolean(callingField)} onClick={() => void placeCall(lead.phone ? "phone" : "mobile")}>
+                    <button type="button" className="truncate text-left text-[12px] font-medium leading-4 text-[#1479a8] hover:underline disabled:opacity-60" disabled={Boolean(callingField)} onClick={() => placeCall(lead.phone ? "phone" : "mobile").catch(logUnexpectedAsyncError)}>
                       {callingField === (lead.phone ? "phone" : "mobile") ? "Calling..." : maskTelephonyNumber(lead.phone || lead.mobile, lead.countryCode)}
                     </button>
                   ) : (
@@ -2026,7 +2039,7 @@ export default function LeadDetailPage() {
                 <div className="min-w-0">
                   <p className="text-[10px] leading-4 text-slate-500">Mobile</p>
                   {canCall && isValidTelephonyNumber(leadMobileNumber, lead.countryCode) ? (
-                    <button type="button" className="truncate text-left text-[12px] font-medium leading-4 text-[#1479a8] hover:underline disabled:opacity-60" disabled={Boolean(callingField)} onClick={() => void placeCall("mobile")}>
+                    <button type="button" className="truncate text-left text-[12px] font-medium leading-4 text-[#1479a8] hover:underline disabled:opacity-60" disabled={Boolean(callingField)} onClick={() => placeCall("mobile").catch(logUnexpectedAsyncError)}>
                       {callingField === "mobile" ? "Calling..." : maskTelephonyNumber(leadMobileNumber, lead.countryCode)}
                     </button>
                   ) : (
@@ -2039,7 +2052,7 @@ export default function LeadDetailPage() {
                 <div className="min-w-0">
                   <p className="text-[10px] leading-4 text-slate-500">Secondary Phone</p>
                   {canCall && isValidTelephonyNumber(lead.secondaryPhone, lead.secondaryCountryCode || lead.countryCode) ? (
-                    <button type="button" className="truncate text-left text-[12px] font-medium leading-4 text-[#1479a8] hover:underline disabled:opacity-60" disabled={Boolean(callingField)} onClick={() => void placeCall("secondaryPhone")}>
+                    <button type="button" className="truncate text-left text-[12px] font-medium leading-4 text-[#1479a8] hover:underline disabled:opacity-60" disabled={Boolean(callingField)} onClick={() => placeCall("secondaryPhone").catch(logUnexpectedAsyncError)}>
                       {callingField === "secondaryPhone" ? "Calling..." : maskTelephonyNumber(lead.secondaryPhone, lead.secondaryCountryCode || lead.countryCode)}
                     </button>
                   ) : (
@@ -2101,7 +2114,7 @@ export default function LeadDetailPage() {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 shrink-0 p-0 hover:bg-transparent"
-                      onClick={() => void placeCall("phone")}
+                      onClick={() => placeCall("phone").catch(logUnexpectedAsyncError)}
                       disabled={Boolean(callingField)}
                       aria-label="Call"
                       title={callingField ? "Calling..." : "Call"}
@@ -2275,7 +2288,7 @@ export default function LeadDetailPage() {
                                   </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
-                                  <DropdownMenuItem onClick={() => void openEnquiryEditor(enquiry)}>
+                                  <DropdownMenuItem onClick={() => openEnquiryEditor(enquiry).catch(logUnexpectedAsyncError)}>
                                     <Edit3 className="mr-2 h-4 w-4" />
                                     Edit
                                   </DropdownMenuItem>
@@ -2343,7 +2356,7 @@ export default function LeadDetailPage() {
                   onEditOwner={canChangeOwner ? openOwnerDialog : undefined}
                   canEditLayout={canEditLeadLayout}
                   onSaveLayout={saveLeadLayout}
-                  onCallPhone={canCall ? (fieldName) => { void placeCall(fieldName); } : undefined}
+                  onCallPhone={canCall ? (fieldName) => placeCall(fieldName).catch(logUnexpectedAsyncError) : undefined}
                   getPhoneUnavailableReason={(fieldName, phone) => getPhoneReasonCode(
                     phone,
                     fieldName === "secondaryPhone" ? lead.secondaryCountryCode || lead.countryCode : lead.countryCode,
@@ -2899,7 +2912,7 @@ export default function LeadDetailPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => fetchAuditHistory(Math.max(1, auditPage - 1))}
+                        onClick={() => fetchAuditHistory(Math.max(1, auditPage - 1)).catch(logUnexpectedAsyncError)}
                         disabled={auditPage <= 1 || auditLoading}
                       >
                         Previous
@@ -2910,7 +2923,7 @@ export default function LeadDetailPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => fetchAuditHistory(Math.min(auditTotalPages, auditPage + 1))}
+                        onClick={() => fetchAuditHistory(Math.min(auditTotalPages, auditPage + 1)).catch(logUnexpectedAsyncError)}
                         disabled={auditPage >= auditTotalPages || auditLoading}
                       >
                         Next
@@ -3092,7 +3105,7 @@ export default function LeadDetailPage() {
                     {projectsError && (
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-xs text-destructive">{projectsError}</p>
-                        <Button type="button" size="sm" variant="outline" onClick={() => void loadProjects(true)}>
+                        <Button type="button" size="sm" variant="outline" onClick={() => loadProjects(true).catch(logUnexpectedAsyncError)}>
                           Retry
                         </Button>
                       </div>
@@ -3142,7 +3155,7 @@ export default function LeadDetailPage() {
                   {projectsError && (
                     <div role="alert" className="flex items-center justify-between gap-2 text-xs text-destructive">
                       <span>{projectsError}</span>
-                      <Button type="button" size="sm" variant="outline" onClick={() => void loadProjects(true)}>Retry</Button>
+                      <Button type="button" size="sm" variant="outline" onClick={() => loadProjects(true).catch(logUnexpectedAsyncError)}>Retry</Button>
                     </div>
                   )}
                   {!projectsLoading && !projectsError && projects.length === 0 && !lead?.project?.id && (
@@ -3258,7 +3271,10 @@ export default function LeadDetailPage() {
             <DialogTitle>Move Lead to Recovery?</DialogTitle>
             <DialogDescription>This lead will be marked as Lost and moved to the Recovery workflow.</DialogDescription>
           </DialogHeader>
-          <form onSubmit={(e) => { e.preventDefault(); handleMoveToRecovery(); }}>
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            handleMoveToRecovery().catch(logUnexpectedAsyncError);
+          }}>
             <div className="space-y-4 py-2">
               <div className="space-y-2">
                 <Label htmlFor="recovery-reason">Reason *</Label>
@@ -3308,7 +3324,7 @@ export default function LeadDetailPage() {
               projects={projects}
               projectsLoading={projectsLoading}
               projectsError={projectsError}
-              onRetryProjects={() => void loadProjects(true)}
+              onRetryProjects={() => loadProjects(true).catch(logUnexpectedAsyncError)}
             />
           </div>
           <DialogFooter className="shrink-0 border-t border-sky-100 bg-sky-50/70 px-6 py-4">
@@ -3427,7 +3443,7 @@ export default function LeadDetailPage() {
           </div>
           <DialogFooter className="shrink-0 border-t border-sky-100 bg-sky-50/70 px-6 py-4">
             <Button variant="outline" className="border-sky-200 bg-white text-[#075d91] hover:bg-sky-50" onClick={() => setCallDialogOpen(false)} disabled={callSaving}>Cancel</Button>
-            <Button className="bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-sm shadow-blue-200 hover:from-blue-700 hover:to-blue-600" onClick={() => void handleLogCall()} disabled={callSaving || !callTypeOptions.length || !callStatusOptions.length}>
+            <Button className="bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-sm shadow-blue-200 hover:from-blue-700 hover:to-blue-600" onClick={() => handleLogCall().catch(logUnexpectedAsyncError)} disabled={callSaving || !callTypeOptions.length || !callStatusOptions.length}>
               {callSaving ? "Saving..." : "Save Call"}
             </Button>
           </DialogFooter>
@@ -3699,7 +3715,7 @@ export default function LeadDetailPage() {
             projects={projects}
             projectsLoading={projectsLoading}
             projectsError={projectsError}
-            onRetryProjects={() => void loadProjects(true)}
+            onRetryProjects={() => loadProjects(true).catch(logUnexpectedAsyncError)}
           />
           <DialogFooter>
             <Button variant="outline" onClick={() => setRevisitDialogOpen(false)} disabled={isActionLoading}>Cancel</Button>
@@ -3992,7 +4008,7 @@ export default function LeadDetailPage() {
                 >
                   Cancel
                 </Button>
-                <Button type="button" onClick={() => void saveEnquiryEdits()} disabled={enquirySaveLoading || !enquiryEditDraft.source.trim()}>
+                <Button type="button" onClick={() => saveEnquiryEdits().catch(logUnexpectedAsyncError)} disabled={enquirySaveLoading || !enquiryEditDraft.source.trim()}>
                   {enquirySaveLoading ? "Saving..." : "Save"}
                 </Button>
               </DialogFooter>
@@ -4017,7 +4033,7 @@ export default function LeadDetailPage() {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={(event) => {
                 event.preventDefault();
-                void deleteEnquiry();
+                deleteEnquiry().catch(logUnexpectedAsyncError);
               }}
               disabled={enquiryDeleteLoading}
             >

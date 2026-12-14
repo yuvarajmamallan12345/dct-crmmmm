@@ -257,19 +257,21 @@ export default function PermissionSetsPage() {
   }, []);
 
   useEffect(() => {
-    fetchPermissionSets();
-    fetchPermissions();
+    fetchPermissionSets().catch((error) => console.error("Unexpected permission set load failure:", error));
+    fetchPermissions().catch((error) => console.error("Unexpected permission load failure:", error));
   }, [fetchPermissionSets, fetchPermissions]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      fetchPermissionSets(1, searchQuery, statusFilter);
+      fetchPermissionSets(1, searchQuery, statusFilter)
+        .catch((error) => console.error("Unexpected permission set search failure:", error));
     }, 300);
     return () => clearTimeout(timer);
   }, [searchQuery, statusFilter, fetchPermissionSets]);
 
   const handlePageChange = (newPage: number) => {
-    fetchPermissionSets(newPage, searchQuery, statusFilter);
+    fetchPermissionSets(newPage, searchQuery, statusFilter)
+      .catch((error) => console.error("Unexpected permission set page load failure:", error));
   };
 
   const openCreateDialog = () => {
@@ -359,7 +361,7 @@ export default function PermissionSetsPage() {
       const response = await newPermissionSetApi.get(selectedPermissionSet.id);
       setViewDetails(response.data.data);
       setSelectedUserIds((response.data.data.userAssignments || []).map((assignment: UserAssignment) => assignment.userId));
-      fetchPermissionSets(pagination.page, searchQuery, statusFilter);
+      await fetchPermissionSets(pagination.page, searchQuery, statusFilter);
       await refreshAuth();
       toast({ title: "Assignments saved", description: "Permission set access was updated." });
     } catch (error: any) {
@@ -393,7 +395,7 @@ export default function PermissionSetsPage() {
       });
       await newPermissionSetApi.updateObjectPermissions(created.data.data.id, "Lead", leadPermissions);
       setCreateDialogOpen(false);
-      fetchPermissionSets(pagination.page, searchQuery, statusFilter);
+      await fetchPermissionSets(pagination.page, searchQuery, statusFilter);
       await refreshAuth();
     } catch (error: any) {
       console.error("Failed to create permission set:", error);
@@ -423,7 +425,7 @@ export default function PermissionSetsPage() {
       });
       await newPermissionSetApi.updateObjectPermissions(selectedPermissionSet.id, "Lead", leadPermissions);
       setEditDialogOpen(false);
-      fetchPermissionSets(pagination.page, searchQuery, statusFilter);
+      await fetchPermissionSets(pagination.page, searchQuery, statusFilter);
       await refreshAuth();
     } catch (error: any) {
       console.error("Failed to update permission set:", error);
@@ -439,7 +441,7 @@ export default function PermissionSetsPage() {
       setSubmitting(true);
       await newPermissionSetApi.delete(selectedPermissionSet.id);
       setDeleteDialogOpen(false);
-      fetchPermissionSets(pagination.page, searchQuery, statusFilter);
+      await fetchPermissionSets(pagination.page, searchQuery, statusFilter);
       await refreshAuth();
     } catch (error: any) {
       console.error("Failed to delete permission set:", error);
@@ -670,11 +672,11 @@ export default function PermissionSetsPage() {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => openViewDialog(ps)}>
+                              <DropdownMenuItem onClick={() => openViewDialog(ps).catch((error) => console.error("Unexpected permission set details failure:", error))}>
                                 <Eye className="h-4 w-4 mr-2" />
                                 View
                               </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => openEditDialog(ps)}>
+                              <DropdownMenuItem onClick={() => openEditDialog(ps).catch((error) => console.error("Unexpected permission set edit failure:", error))}>
                                 <Edit className="h-4 w-4 mr-2" />
                                 Edit
                               </DropdownMenuItem>
@@ -737,7 +739,10 @@ export default function PermissionSetsPage() {
               Create a new permission set by selecting the appropriate permissions for each module.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={(e) => { e.preventDefault(); handleCreate(); }}>
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            handleCreate().catch((error) => console.error("Unexpected permission set creation failure:", error));
+          }}>
           <ScrollArea className="h-[60vh] max-h-[60vh] min-h-0 flex-none pr-4">
             <div className="space-y-6 py-4">
               <div className="space-y-2">
@@ -869,7 +874,10 @@ export default function PermissionSetsPage() {
               Update the permission set details and permissions.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={(e) => { e.preventDefault(); handleEdit(); }}>
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            handleEdit().catch((error) => console.error("Unexpected permission set update failure:", error));
+          }}>
           {formLoading ? (
             <div className="py-12 text-center text-muted-foreground">Loading...</div>
           ) : (
@@ -1099,7 +1107,7 @@ export default function PermissionSetsPage() {
             )}
           </ScrollArea>
           <DialogFooter>
-            <Button onClick={saveAssignments} disabled={assignmentLoading || assignmentSaving || !viewDetails}>
+            <Button onClick={() => saveAssignments().catch((error) => console.error("Unexpected assignment save failure:", error))} disabled={assignmentLoading || assignmentSaving || !viewDetails}>
               {assignmentSaving ? "Saving assignments..." : "Save assignments"}
             </Button>
             <Button variant="outline" onClick={() => setViewDialogOpen(false)}>
@@ -1122,7 +1130,7 @@ export default function PermissionSetsPage() {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={submitting}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleDelete}
+              onClick={() => handleDelete().catch((error) => console.error("Unexpected permission set deletion failure:", error))}
               disabled={submitting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >

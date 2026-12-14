@@ -218,7 +218,7 @@ export default function ObjectSettingsPage() {
   const [dragIndex, setDragIndex] = React.useState<number | null>(null);
 
   React.useEffect(() => {
-    loadData();
+    void loadData();
   }, [objectName]);
 
   const loadData = async () => {
@@ -362,7 +362,7 @@ export default function ObjectSettingsPage() {
       await objectManagerApi.createField(objectName, payload);
       setShowCreateDialog(false);
       setFormData({ ...EMPTY_FORM });
-      loadData();
+      await loadData();
     } catch (error: any) {
       setFormErrors({ submit: error.response?.data?.error || "Failed to create field" });
     } finally {
@@ -422,7 +422,7 @@ export default function ObjectSettingsPage() {
       await objectManagerApi.updateField(objectName, editField.id, payload);
       setEditField(null);
       setFormData({ ...EMPTY_FORM });
-      loadData();
+      await loadData();
     } catch (error: any) {
       setFormErrors({ submit: error.response?.data?.error || "Failed to update field" });
     } finally {
@@ -434,7 +434,7 @@ export default function ObjectSettingsPage() {
     try {
       if (isSiteVisitStatusPicklist(objectName, field)) {
         await objectManagerApi.updateField(objectName, field.id, statusSettingsPayload(field, field.visible === false));
-        loadData();
+        await loadData();
         return;
       }
       const nativeField = object?.objectType === "standard" && (
@@ -445,7 +445,7 @@ export default function ObjectSettingsPage() {
       } else {
         await objectManagerApi.toggleField(objectName, field.id);
       }
-      loadData();
+      await loadData();
     } catch (error: any) {
       alert(error.response?.data?.error || "Failed to toggle field");
     }
@@ -461,7 +461,7 @@ export default function ObjectSettingsPage() {
         await objectManagerApi.deleteField(objectName, deleteField.id);
       }
       setDeleteField(null);
-      loadData();
+      await loadData();
     } catch (error: any) {
       alert(error.response?.data?.error || "Failed to delete field");
     }
@@ -483,7 +483,7 @@ export default function ObjectSettingsPage() {
 
     try {
       await objectManagerApi.reorderFields(objectName, fieldOrders);
-      loadData();
+      await loadData();
     } catch (error: any) {
       alert(error.response?.data?.error || "Failed to reorder fields");
     }
@@ -757,7 +757,7 @@ export default function ObjectSettingsPage() {
                                   variant="ghost"
                                   size="sm"
                                   className="h-5 w-5 p-0"
-                                  onClick={() => handleReorder(field.id, "up")}
+                                  onClick={() => { void handleReorder(field.id, "up"); }}
                                   disabled={sortIdx <= 0}
                                 >
                                   <ChevronUp className="h-3 w-3" />
@@ -766,7 +766,7 @@ export default function ObjectSettingsPage() {
                                   variant="ghost"
                                   size="sm"
                                   className="h-5 w-5 p-0"
-                                  onClick={() => handleReorder(field.id, "down")}
+                                  onClick={() => { void handleReorder(field.id, "down"); }}
                                   disabled={sortIdx >= totalCustom - 1}
                                 >
                                   <ChevronDown className="h-3 w-3" />
@@ -844,7 +844,7 @@ export default function ObjectSettingsPage() {
                                         variant="ghost"
                                         size="sm"
                                         aria-label={`Activate ${field.label}`}
-                                        onClick={() => handleToggleField(field)}
+                                        onClick={() => { void handleToggleField(field); }}
                                       >
                                         <Eye className="h-4 w-4 text-green-500" />
                                       </Button>
@@ -858,7 +858,7 @@ export default function ObjectSettingsPage() {
                                     variant="ghost"
                                     size="sm"
                                     aria-label={`Show ${field.label}`}
-                                    onClick={() => handleToggleField(field)}
+                                    onClick={() => { void handleToggleField(field); }}
                                   >
                                     <Eye className="h-4 w-4 text-green-500" />
                                   </Button>
@@ -954,7 +954,7 @@ export default function ObjectSettingsPage() {
             <DialogTitle>{editField ? `Edit ${editField.label}` : "Create New Field"}</DialogTitle>
           </DialogHeader>
 
-          <form onSubmit={(e) => { e.preventDefault(); editField ? handleUpdateField() : handleCreateField(); }}>
+          <form onSubmit={(e) => { e.preventDefault(); editField ? void handleUpdateField() : void handleCreateField(); }}>
           {formErrors.submit && (
             <div className="flex items-center gap-2 text-sm text-destructive bg-destructive/10 p-3 rounded-md">
               <AlertCircle className="h-4 w-4 shrink-0" />
@@ -1488,7 +1488,7 @@ export default function ObjectSettingsPage() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleDeleteField}
+              onClick={() => { void handleDeleteField(); }}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               disabled={deleteField?.isSystemField}
             >
@@ -1507,7 +1507,7 @@ export default function ObjectSettingsPage() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isEnablingAllFields}>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={enableAllFieldVisibility} disabled={isEnablingAllFields}>
+            <AlertDialogAction onClick={() => { void enableAllFieldVisibility(); }} disabled={isEnablingAllFields}>
               {isEnablingAllFields ? "Updating..." : "Show All Fields"}
             </AlertDialogAction>
           </AlertDialogFooter>

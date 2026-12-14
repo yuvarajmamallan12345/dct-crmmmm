@@ -2,7 +2,10 @@ import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { Counter, Rate } from 'k6/metrics';
 
-const baseUrl = (__ENV.CRM_BASE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+const configuredBaseUrl = __ENV.CRM_BASE_URL || 'http://localhost:3000';
+let baseUrlLength = configuredBaseUrl.length;
+while (baseUrlLength > 0 && configuredBaseUrl[baseUrlLength - 1] === '/') baseUrlLength -= 1;
+const baseUrl = configuredBaseUrl.slice(0, baseUrlLength);
 const parsedBaseUrl = new URL(baseUrl);
 const targetUsers = Number.parseInt(__ENV.CRM_TARGET_USERS || '10', 10);
 const emailTemplate = __ENV.CRM_EMAIL_TEMPLATE || '';

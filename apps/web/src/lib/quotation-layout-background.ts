@@ -28,7 +28,10 @@ export function replaceSolidBlueBackground(imageData: PixelData): boolean {
     colors.set(key, color);
   }
   if (colors.size === 0) return false;
-  const dominant = [...colors.values()].reduce((largest, color) => color.count > largest.count ? color : largest);
+  let dominant = { count: 0, red: 0, green: 0, blue: 0 };
+  for (const color of colors.values()) {
+    if (color.count > dominant.count) dominant = color;
+  }
   const background = [
     dominant.red / dominant.count,
     dominant.green / dominant.count,

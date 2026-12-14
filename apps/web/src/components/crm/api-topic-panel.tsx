@@ -703,8 +703,14 @@ export function ApiTopicPanel({
         </table>
       </div>
       {openOperation && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={() => setOp(null)}>
-          <div className="h-full w-full max-w-2xl overflow-y-auto bg-background p-4 shadow-xl" onClick={(event) => event.stopPropagation()} role="dialog" aria-label={openOperation.summary}>
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <button
+            type="button"
+            aria-label={`Close ${openOperation.summary} details`}
+            onClick={() => setOp(null)}
+            className="absolute inset-0 border-0 bg-black/30 p-0"
+          />
+          <div className="relative z-10 h-full w-full max-w-2xl overflow-y-auto bg-background p-4 shadow-xl" role="dialog" aria-modal="true" aria-label={openOperation.summary}>
             <div className="mb-3 flex items-center justify-between gap-3">
               <h3 className="text-base font-semibold">{openOperation.summary}</h3>
               <Button type="button" size="sm" variant="outline" onClick={() => setOp(null)}>Close</Button>

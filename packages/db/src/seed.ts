@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'crypto';
+import { createHash, randomBytes, randomInt } from 'crypto';
 import { PrismaClient, LeadStatus, SiteVisitStatus } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 
@@ -314,8 +314,8 @@ async function main() {
   for (let i = 0; i < 150; i++) {
     const firstName = firstNames[i % firstNames.length];
     const lastName = lastNames[i % lastNames.length];
-    const status = leadStatuses[Math.floor(Math.random() * leadStatuses.length)];
-    const source = leadSources[Math.floor(Math.random() * leadSources.length)];
+    const status = leadStatuses[randomInt(0, leadStatuses.length)];
+    const source = leadSources[randomInt(0, leadSources.length)];
     const owner = leadOwners[i % leadOwners.length];
     const project = projects[i % projects.length];
 
@@ -333,8 +333,8 @@ async function main() {
         company: `${lastName} Corp`,
         source,
         status,
-        score: Math.floor(Math.random() * 100),
-        budget: 5000000 + Math.floor(Math.random() * 10000000),
+        score: randomInt(0, 100),
+        budget: 5000000 + randomInt(0, 10000000),
         queueId: leadsQueue.id,
       },
     });
@@ -353,7 +353,7 @@ async function main() {
           assigneeId: presalesExec.id,
           creatorId: adminUser.id,
           siteVisitNumber: `SV${String(svSeq.nextValue).padStart(6, '0')}`,
-          scheduledAt: new Date(Date.now() - Math.floor(Math.random() * 30) * 24 * 60 * 60 * 1000),
+          scheduledAt: new Date(Date.now() - randomInt(0, 30) * 24 * 60 * 60 * 1000),
           completedAt: status !== LeadStatus.SITE_VISIT_SCHEDULED ? new Date() : null,
           status: status === LeadStatus.SITE_VISIT_SCHEDULED ? SiteVisitStatus.SCHEDULED : SiteVisitStatus.COMPLETED,
         },

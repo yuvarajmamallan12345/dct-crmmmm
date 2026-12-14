@@ -197,7 +197,7 @@ export default function UsersPage() {
   }, [toast]);
 
   React.useEffect(() => {
-    fetchUsers();
+    fetchUsers().catch((error) => console.error("Unexpected user load failure:", error));
     profileApi.list({ limit: 200 }).then((res) => {
       const raw = res.data;
       const data = Array.isArray(raw) ? raw : (raw as any)?.data ?? (raw as any)?.profiles ?? [];
@@ -279,7 +279,7 @@ export default function UsersPage() {
       }
       setDialogOpen(false);
       setFormData(emptyForm);
-      fetchUsers();
+      await fetchUsers();
     } catch (err: any) {
       toast({ title: "Error", description: err?.response?.data?.error || err?.message || "Operation failed", variant: "destructive" as any });
     } finally {
@@ -316,7 +316,7 @@ export default function UsersPage() {
         await userApi.activate(user.id);
         toast({ title: "Success", description: `${user.name} activated` });
       }
-      fetchUsers();
+      await fetchUsers();
     } catch (err: any) {
       toast({ title: "Error", description: err?.message || "Status update failed", variant: "destructive" as any });
     }
@@ -441,7 +441,7 @@ export default function UsersPage() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <p className="text-destructive mb-4">{error}</p>
-            <Button onClick={fetchUsers} variant="outline">Retry</Button>
+            <Button onClick={() => fetchUsers().catch((error) => console.error("Unexpected user retry failure:", error))} variant="outline">Retry</Button>
           </CardContent>
         </Card>
       </div>
@@ -592,11 +592,11 @@ export default function UsersPage() {
                               <Edit className="mr-2 h-4 w-4" />
                               Edit
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => openPermDialog(user)}>
+                            <DropdownMenuItem onClick={() => openPermDialog(user).catch((error) => console.error("Unexpected user permission dialog failure:", error))}>
                               <Shield className="mr-2 h-4 w-4" />
                               Manage Permissions
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleToggleStatus(user)}>
+                            <DropdownMenuItem onClick={() => handleToggleStatus(user).catch((error) => console.error("Unexpected user status update failure:", error))}>
                               {user.status === "active" ? (
                                 <>
                                   <UserX className="mr-2 h-4 w-4" />
@@ -696,7 +696,10 @@ export default function UsersPage() {
                 : "Update user information."}
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={(e) => { e.preventDefault(); handleSave(); }}>
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            handleSave().catch((error) => console.error("Unexpected user save failure:", error));
+          }}>
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="name">Name *</Label>
@@ -769,7 +772,7 @@ export default function UsersPage() {
             <Button variant="outline" onClick={() => setDialogOpen(false)} disabled={saving}>
               Cancel
             </Button>
-            <Button type="button" onClick={() => void handleSave()} disabled={saving || Boolean(phoneError) || !formData.name.trim() || !formData.email.trim()}>
+            <Button type="button" onClick={() => handleSave().catch((error) => console.error("Unexpected user save failure:", error))} disabled={saving || Boolean(phoneError) || !formData.name.trim() || !formData.email.trim()}>
               {saving ? "Saving..." : dialogMode === "create" ? "Create" : "Save Changes"}
             </Button>
           </DialogFooter>
@@ -790,7 +793,7 @@ export default function UsersPage() {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleDelete}
+              onClick={() => handleDelete().catch((error) => console.error("Unexpected user deletion failure:", error))}
               disabled={deleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
@@ -840,7 +843,7 @@ export default function UsersPage() {
                       <Button
                         variant={isAssigned ? "destructive" : "default"}
                         size="sm"
-                        onClick={() => handleAssignPermSet(ps.id, !isAssigned)}
+                        onClick={() => handleAssignPermSet(ps.id, !isAssigned).catch((error) => console.error("Unexpected permission set assignment failure:", error))}
                       >
                         {isAssigned ? "Remove" : "Assign"}
                       </Button>
@@ -865,7 +868,7 @@ export default function UsersPage() {
                             <Badge variant="outline" className="mr-2">{dp.permission.module}</Badge>
                             {dp.permission.label}
                           </div>
-                          <Button variant="ghost" size="sm" onClick={() => handleRemoveDirectPerm(dp.permission.id)}>
+                          <Button variant="ghost" size="sm" onClick={() => handleRemoveDirectPerm(dp.permission.id).catch((error) => console.error("Unexpected direct permission removal failure:", error))}>
                             <X className="h-4 w-4" />
                           </Button>
                         </div>
@@ -894,7 +897,8 @@ export default function UsersPage() {
                                 variant={isAssigned ? "secondary" : "outline"}
                                 size="sm"
                                 className="text-xs h-7"
-                                onClick={() => isAssigned ? handleRemoveDirectPerm(p.id) : handleAddDirectPerm(p.id)}
+                                onClick={() => (isAssigned ? handleRemoveDirectPerm(p.id) : handleAddDirectPerm(p.id))
+                                  .catch((error) => console.error("Unexpected direct permission update failure:", error))}
                               >
                                 {isAssigned && <Check className="h-3 w-3 mr-1" />}
                                 {p.label}

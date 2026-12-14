@@ -7,6 +7,7 @@ import {
   calculateQuotationPricing,
   calculateVillaQuotationPricing,
   INDIAN_STATES,
+  isValidEmailFormat,
   ORGANIZATION_TYPES,
   PAN_PATTERN,
   quotationDueLabel,
@@ -611,7 +612,7 @@ export function LeadQuotations({
     : 0;
   const remainingGstAmount = roundCurrency(remainingAmount - remainingAmountBeforeGst);
   const hasValidLeadEmail = typeof lead.email === "string" &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email.trim());
+    isValidEmailFormat(lead.email.trim());
   const breakdownFor = (installments: Installment[], reconcile = true) => isVillaSelected
     ? villaPaymentSchedule(amountBeforeGst, gstAmount, gstPercent, bookingAdvanceAmount,
         installments.map((item) => Number.isFinite(item.percentage) ? item.percentage : 0), reconcile)
@@ -705,7 +706,7 @@ export function LeadQuotations({
         !applicant.nationality.trim() && `${label} nationality`,
         !applicant.aadhaarNumber.trim() && `${label} Aadhaar number`,
         !PAN_PATTERN.test(applicant.panNumber.trim()) && `${label} PAN number|${applicant.panNumber.trim() ? "is invalid. Use 5 letters, 4 digits and 1 letter, e.g. ABCDE1234F." : "is required."}`,
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(applicant.email.trim()) && `${label} email`,
+        !isValidEmailFormat(applicant.email.trim()) && `${label} email`,
         applicant.mobileNumber.trim().length < 7 && `${label} mobile number`,
         !applicant.maritalStatus && `${label} marital status`,
         !(INDIAN_STATES as readonly string[]).includes(applicant.state) && `${label} state`,

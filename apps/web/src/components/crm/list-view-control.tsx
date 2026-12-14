@@ -65,8 +65,26 @@ const operatorText = (operator: Operator, kind?: string) => {
 };
 const tokenLabel = (value?: string) => value === "$currentUser" ? "Current user" : value === "$today" ? "Today" : value === "$thisMonth" ? "This month" : "";
 const apiNameFrom = (name: string) => {
-  const slug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60);
-  return (/^[a-z]/.test(slug) ? slug : `view_${slug || "list"}`).slice(0, 61);
+  const slugCharacters: string[] = [];
+  let inSeparator = false;
+  for (const character of name.trim().toLowerCase()) {
+    const isAsciiAlphaNumeric =
+      (character >= "a" && character <= "z") || (character >= "0" && character <= "9");
+    if (isAsciiAlphaNumeric) {
+      slugCharacters.push(character);
+      inSeparator = false;
+    } else if (!inSeparator) {
+      slugCharacters.push("_");
+      inSeparator = true;
+    }
+  }
+  let start = 0;
+  let end = slugCharacters.length;
+  while (start < end && slugCharacters[start] === "_") start += 1;
+  while (end > start && slugCharacters[end - 1] === "_") end -= 1;
+  const slug = slugCharacters.slice(start, end).join("").slice(0, 60);
+  const startsWithLetter = slug[0] !== undefined && slug[0] >= "a" && slug[0] <= "z";
+  return (startsWithLetter ? slug : `view_${slug || "list"}`).slice(0, 61);
 };
 
 export function useRecordView(module: ListModule, recordId?: string) {

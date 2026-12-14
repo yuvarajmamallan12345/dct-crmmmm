@@ -10,6 +10,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { isValidEmailFormat } from "@dct-crm/shared";
 
 interface Project {
   id: string;
@@ -31,8 +32,6 @@ const COUNTRY_OPTIONS = [
 
 const CONTROL_CLASS = "h-10 w-full rounded-md border border-sky-200 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100";
 const INVALID_CONTROL_CLASS = "!border-destructive focus:!border-destructive focus-visible:!ring-destructive";
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 function getControlClass(hasError: boolean) {
   return hasError ? `${CONTROL_CLASS} ${INVALID_CONTROL_CLASS}` : CONTROL_CLASS;
 }
@@ -203,7 +202,7 @@ export default function NewLeadPage() {
     ];
     for (const field of emailFields) {
       const value = formData[field.key].trim();
-      if (value && (value.length > 254 || !EMAIL_PATTERN.test(value))) {
+      if (value && (value.length > 254 || !isValidEmailFormat(value))) {
         nextFieldErrors[field.key] = `${field.label} must be a valid email address.`;
       }
     }

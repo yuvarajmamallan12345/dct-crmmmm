@@ -1258,7 +1258,7 @@ export async function processLeadEnquiryBatch(
         );
         if (uniqueSubmissionIds.length) {
           const submissionLocks = [...uniqueSubmissionIds]
-            .sort()
+            .sort((a, b) => a.localeCompare(b))
             .map((submissionId) => Prisma.sql`(${`LEAD_SUBMISSION:${batchInputs[0].tenantId}:${submissionId}`})`);
           await tx.$executeRaw(Prisma.sql`
             SELECT pg_advisory_xact_lock(hashtextextended(submission_lock.lock_key, 0))

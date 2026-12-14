@@ -486,7 +486,7 @@ router.put('/:id/members/:memberId', authorizeAvailabilityChange, async (req: Au
       if (!member) return null;
       const nextUserId = parsed.data.userId || member.userId;
       const nextUserType = parsed.data.userType || member.userType;
-      for (const id of [...new Set([member.userId, nextUserId])].sort()) {
+      for (const id of [...new Set([member.userId, nextUserId])].sort((a, b) => a.localeCompare(b))) {
         await tx.$queryRaw`SELECT "id" FROM "User" WHERE "id" = ${id} AND "tenantId" = ${req.tenantId!} FOR NO KEY UPDATE`;
       }
       const lockedMember = await tx.rRQueueMember.findFirst({

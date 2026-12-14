@@ -31,7 +31,7 @@ function validImportLimit(value: string, maximum: number): number | null {
 
 function importRetryDelay(retryAfter: unknown): number {
   const seconds = Number(retryAfter);
-  const retryDate = typeof retryAfter === "string" ? Date.parse(retryAfter) - Date.now() : NaN;
+  const retryDate = typeof retryAfter === "string" ? Date.parse(retryAfter) - Date.now() : Number.NaN;
   const delay = retryAfter != null && Number.isFinite(seconds)
     ? seconds * 1000
     : Number.isFinite(retryDate) ? retryDate : 2500;
@@ -1088,7 +1088,7 @@ export default function DataOperationPage({ mode }: { mode: "import" | "update" 
               : fields.length === 0 ? <div className="grid min-h-40 place-items-center rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 text-center text-xs text-slate-500">{metadataLoading || fieldsLoading ? "Loading fields..." : "No importable fields are available."}</div>
                 : csvColumns.length === 0
                   ? <div className="grid min-h-40 place-items-center rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 text-center text-xs text-slate-500">Upload or paste CSV data to map its columns to CRM fields.</div>
-                  : <div role="region" aria-label="CSV field mappings" tabIndex={0} className="max-h-[32rem] min-h-0 flex-1 space-y-2 overflow-y-auto pr-1 xl:max-h-none">
+                  : <div role="region" aria-label="CSV field mappings" className="max-h-[32rem] min-h-0 flex-1 space-y-2 overflow-y-auto pr-1 xl:max-h-none">
                     {csvColumns.map((column, index) => {
                       const mappedField = columnMappings[index] || "";
                       const sample = csvDataRows[0]?.[index];

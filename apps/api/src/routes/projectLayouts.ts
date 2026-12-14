@@ -15,7 +15,7 @@ import {
 } from '../services/fileUpload';
 
 const router = Router();
-const MAX_DRAWING_SIZE = 25 * 1024 * 1024;
+const MAX_DRAWING_SIZE = 8 * 1024 * 1024;
 const allowedDrawingTypes: Record<string, string> = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -105,7 +105,7 @@ function handleDrawingUpload(req: AuthRequest, res: Response, next: NextFunction
   drawingUpload.single('drawing')(req, res, (error: unknown) => {
     if (!error) return next();
     if (error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE') {
-      return res.status(413).json({ success: false, error: 'Drawing exceeds the 25 MB upload limit' });
+      return res.status(413).json({ success: false, error: 'Drawing exceeds the 8 MB upload limit' });
     }
     if (error instanceof multer.MulterError) {
       return res.status(400).json({ success: false, error: `Upload failed (${error.code})` });

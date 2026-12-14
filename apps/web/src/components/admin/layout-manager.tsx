@@ -67,7 +67,7 @@ export default function LayoutManager({ objectName, fields }: LayoutManagerProps
   }, [objectName, toast]);
 
   React.useEffect(() => {
-    loadLayouts();
+    loadLayouts().catch((error) => console.error("Unexpected layout load failure:", error));
   }, [loadLayouts]);
 
   const starterDocument = (layoutName: string) => ensureRequiredFields(emptyLayoutDocument(layoutName), fields, objectName);
@@ -327,7 +327,11 @@ export default function LayoutManager({ objectName, fields }: LayoutManagerProps
             placeholder="Layout name..."
             value={newLayoutName}
             onChange={(e) => setNewLayoutName(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") handleCreateLayout(); }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                handleCreateLayout().catch((error) => console.error("Unexpected layout creation failure:", error));
+              }
+            }}
           />
           <DialogFooter>
             <Button variant="outline" onClick={() => { setShowCreateDialog(false); setNewLayoutName(""); }}>

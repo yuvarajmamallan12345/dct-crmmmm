@@ -447,7 +447,7 @@ export function CompanyApiKeys({
             </DialogHeader>
             <label className="mt-4 block space-y-1 text-sm">
               <span>Password</span>
-              <input autoFocus type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-3" />
+              <input type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-3" />
             </label>
             {passwordError && <p role="alert" className="mt-2 text-sm text-destructive">{passwordError}</p>}
             <DialogFooter className="mt-4">

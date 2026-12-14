@@ -238,6 +238,7 @@ export function CompanyImpersonationPanel({ tenantId }: { tenantId: string }) {
   const [error, setError] = React.useState<string | null>(null);
   const [notify, setNotify] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
+  const notifyInputId = React.useId();
 
   React.useEffect(() => {
     let active = true;
@@ -283,8 +284,9 @@ export function CompanyImpersonationPanel({ tenantId }: { tenantId: string }) {
         <CardTitle>Setup</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <label className="flex items-start gap-2 text-sm">
+        <label htmlFor={notifyInputId} className="flex items-start gap-2 text-sm">
           <input
+            id={notifyInputId}
             type="checkbox"
             className="mt-1"
             checked={notify}

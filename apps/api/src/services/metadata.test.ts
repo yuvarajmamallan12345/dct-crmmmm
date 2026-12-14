@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getAllFieldDefinitions, getRoleHierarchyUserIds, invalidateCache } from './metadata';
+import { getAllFieldDefinitions, getRoleHierarchyUserIds, invalidateCache, validateFieldValue } from './metadata';
 
 const database = vi.hoisted(() => ({
   fieldFindMany: vi.fn(),
@@ -98,6 +98,17 @@ describe('getAllFieldDefinitions', () => {
     invalidateCache('tenant-a', 'Project');
     await expect(getAllFieldDefinitions('tenant-a', 'project-object-a', 'Project')).resolves.toEqual(updatedFields);
     expect(database.fieldFindMany).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('metadata field validation', () => {
+  it('validates email values without a backtracking regex', () => {
+    const field = { fieldType: 'email', label: 'Email' };
+    expect(validateFieldValue(field, 'person+tag@example.test')).toEqual({ valid: true });
+    expect(validateFieldValue(field, 'not-an-email')).toEqual({
+      valid: false,
+      error: 'Email must be a valid email',
+    });
   });
 });
 

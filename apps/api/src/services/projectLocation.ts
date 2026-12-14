@@ -30,6 +30,88 @@ export interface ParsedMapUrl {
 
 const MAX_REDIRECTS = 5;
 
+function isDigit(value: string | undefined): value is string {
+  return value !== undefined && value >= "0" && value <= "9";
+}
+
+function parseCoordinateNumber(value: string, start: number): { value: number; end: number } | undefined {
+  let end = start;
+  if (value[end] === "-") end += 1;
+
+  const integerStart = end;
+  while (isDigit(value[end])) end += 1;
+  if (end === integerStart) return undefined;
+
+  if (value[end] === "." && isDigit(value[end + 1])) {
+    end += 1;
+    while (isDigit(value[end])) end += 1;
+  }
+
+  return { value: Number(value.slice(start, end)), end };
+}
+
+function parseCoordinatePair(
+  value: string,
+  start: number,
+  separator: "," | "!4d",
+  allowWhitespace: boolean,
+): [number, number] | undefined {
+  const latitude = parseCoordinateNumber(value, start);
+  if (!latitude || !value.startsWith(separator, latitude.end)) return undefined;
+
+  let longitudeStart = latitude.end + separator.length;
+  if (allowWhitespace) {
+    while (value[longitudeStart] !== undefined && value[longitudeStart].trim() === "") longitudeStart += 1;
+  }
+  const longitude = parseCoordinateNumber(value, longitudeStart);
+  if (!longitude) return undefined;
+
+  return [latitude.value, longitude.value];
+}
+
+function coordinatesAfterMarker(value: string, marker: string): [number, number] | undefined {
+  let searchFrom = 0;
+  while (searchFrom < value.length) {
+    const markerIndex = value.indexOf(marker, searchFrom);
+    if (markerIndex === -1) return undefined;
+    const coordinates = parseCoordinatePair(value, markerIndex + marker.length, ",", true);
+    if (coordinates) return coordinates;
+    searchFrom = markerIndex + 1;
+  }
+}
+
+function embeddedCoordinates(value: string): [number, number] | undefined {
+  let searchFrom = 0;
+  const marker = "!3d";
+  while (searchFrom < value.length) {
+    const markerIndex = value.indexOf(marker, searchFrom);
+    if (markerIndex === -1) return undefined;
+    const coordinates = parseCoordinatePair(value, markerIndex + marker.length, "!4d", false);
+    if (coordinates) return coordinates;
+    searchFrom = markerIndex + 1;
+  }
+}
+
+function coordinatesInQuery(value: string): [number, number] | undefined {
+  let start = 0;
+  while (start < value.length) {
+    if (!isDigit(value[start]) && value[start] !== "-") {
+      start += 1;
+      continue;
+    }
+
+    const latitude = parseCoordinateNumber(value, start);
+    if (!latitude) {
+      start += 1;
+      continue;
+    }
+    const coordinates = parseCoordinatePair(value, start, ",", true);
+    if (coordinates) return coordinates;
+    start = latitude.end;
+  }
+  return undefined;
+}
+
 function isAllowedMapsHost(hostname: string): boolean {
   const host = hostname.toLowerCase();
   return host === "google.com" ||
@@ -39,16 +121,15 @@ function isAllowedMapsHost(hostname: string): boolean {
 }
 
 function coordinatesFromUrl(value: string): [number, number] | undefined {
-  const at = value.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
-  const embedded = value.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
+  const at = coordinatesAfterMarker(value, "@");
+  const embedded = embeddedCoordinates(value);
   const url = new URL(value);
   const query = url.searchParams.get("q") || url.searchParams.get("query") || url.searchParams.get("ll");
-  const queryCoordinates = query?.match(/(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/);
-  const match = at || embedded || queryCoordinates;
-  if (!match) return undefined;
+  const queryCoordinates = query ? coordinatesInQuery(query) : undefined;
+  const coordinates = at || embedded || queryCoordinates;
+  if (!coordinates) return undefined;
 
-  const latitude = Number(match[1]);
-  const longitude = Number(match[2]);
+  const [latitude, longitude] = coordinates;
   if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
       !Number.isFinite(longitude) || longitude < -180 || longitude > 180) return undefined;
   return [latitude, longitude];

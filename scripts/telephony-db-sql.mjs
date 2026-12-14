@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { isAbsolute, resolve } from "node:path";
 
 const scriptByCommand = {
   check: "scripts/check-telephony-permission.sql",
@@ -17,6 +18,13 @@ if (!process.env.DATABASE_URL) {
   console.error("DATABASE_URL is required for this database check or repair command.");
   process.exit(2);
 }
+
+const configuredPsqlPath = process.env.PSQL_PATH;
+if (!configuredPsqlPath || !isAbsolute(configuredPsqlPath)) {
+  console.error("PSQL_PATH must be set to the absolute path of the psql executable.");
+  process.exit(2);
+}
+const psqlPath = resolve(configuredPsqlPath);
 
 let databaseUrl;
 try {
@@ -58,7 +66,7 @@ for (const [parameter, variable] of Object.entries(libpqOptions)) {
   if (value) environment[variable] = value;
 }
 
-const result = spawnSync("psql", ["-X", "-v", "ON_ERROR_STOP=1", "-f", script], {
+const result = spawnSync(psqlPath, ["-X", "-v", "ON_ERROR_STOP=1", "-f", script], {
   env: environment,
   stdio: "inherit",
 });

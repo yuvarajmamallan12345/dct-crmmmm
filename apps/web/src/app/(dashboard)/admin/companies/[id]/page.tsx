@@ -208,7 +208,7 @@ export default function CompanyDetailsPage() {
   }, [companyId]);
 
   React.useEffect(() => {
-    fetchCompany();
+    void fetchCompany();
   }, [fetchCompany]);
 
   React.useEffect(() => {
@@ -246,25 +246,29 @@ export default function CompanyDetailsPage() {
     let isCurrentRequest = true;
     setIsLoadingStatistic(true);
     setStatisticError(null);
-    companyApi.statistics(companyId, selectedStatistic, {
-      page: statisticPage,
-      limit: 20,
-      search: debouncedStatisticSearch,
-    }).then((response) => {
-      if (!isCurrentRequest) return;
-      if (response.data.success) {
-        setStatisticRecords(response.data.data || []);
-        setStatisticTotalPages(response.data.pagination?.totalPages || 1);
-      } else {
-        setStatisticError(response.data.error || "Failed to load company records");
+    const loadStatistic = async () => {
+      try {
+        const response = await companyApi.statistics(companyId, selectedStatistic, {
+          page: statisticPage,
+          limit: 20,
+          search: debouncedStatisticSearch,
+        });
+        if (!isCurrentRequest) return;
+        if (response.data.success) {
+          setStatisticRecords(response.data.data || []);
+          setStatisticTotalPages(response.data.pagination?.totalPages || 1);
+        } else {
+          setStatisticError(response.data.error || "Failed to load company records");
+        }
+      } catch (err: any) {
+        if (isCurrentRequest) {
+          setStatisticError(err?.response?.data?.error || "Failed to load company records");
+        }
+      } finally {
+        if (isCurrentRequest) setIsLoadingStatistic(false);
       }
-    }).catch((err: any) => {
-      if (isCurrentRequest) {
-        setStatisticError(err?.response?.data?.error || "Failed to load company records");
-      }
-    }).finally(() => {
-      if (isCurrentRequest) setIsLoadingStatistic(false);
-    });
+    };
+    void loadStatistic();
     return () => {
       isCurrentRequest = false;
     };
@@ -317,7 +321,7 @@ export default function CompanyDetailsPage() {
       const res = await companyApi.uploadLogo(company.id, file);
       if (res.data.success) {
         toast({ title: "Logo uploaded" });
-        fetchCompany();
+        await fetchCompany();
       } else {
         toast({ title: "Upload failed", description: res.data.error, variant: "destructive" });
       }
@@ -334,7 +338,7 @@ export default function CompanyDetailsPage() {
       const res = await companyApi.removeLogo(company.id);
       if (res.data.success) {
         toast({ title: "Logo removed" });
-        fetchCompany();
+        await fetchCompany();
       }
     } catch (err: any) {
       toast({ title: "Remove failed", description: err?.response?.data?.error || "Failed", variant: "destructive" });
@@ -350,7 +354,7 @@ export default function CompanyDetailsPage() {
       if (res.data.success) {
         toast({ title: statusTarget === "deactivate" ? "Company deactivated" : "Company activated" });
         setStatusTarget(null);
-        fetchCompany();
+        await fetchCompany();
       }
     } catch (err: any) {
       toast({ title: "Status change failed", description: err?.response?.data?.error || "Failed", variant: "destructive" });
@@ -364,7 +368,7 @@ export default function CompanyDetailsPage() {
       if (res.data.success) {
         toast({ title: "Capacity updated", description: res.data.message || "User limits updated successfully" });
         setShowCapacityEdit(false);
-        fetchCompany();
+        await fetchCompany();
       } else {
         toast({ title: "Update failed", description: res.data.error, variant: "destructive" });
       }
@@ -471,7 +475,7 @@ export default function CompanyDetailsPage() {
                   <ImageOff className="h-12 w-12 text-muted-foreground" />
                 )}
               </div>
-              <label className="cursor-pointer">
+              <label htmlFor="company-logo-upload" className="cursor-pointer">
                 <Button variant="outline" size="sm" asChild disabled={isUploadingLogo}>
                   <span>
                     <Upload className="mr-2 h-3 w-3" />
@@ -480,6 +484,7 @@ export default function CompanyDetailsPage() {
                 </Button>
               </label>
               <input
+                id="company-logo-upload"
                 type="file"
                 accept="image/jpeg,image/png,image/gif,image/webp"
                 onChange={handleLogoUpload}
@@ -564,24 +569,26 @@ export default function CompanyDetailsPage() {
                 <div className="space-y-4 rounded-lg border p-4 bg-muted/30">
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
-                      <label className="text-sm font-medium">Maximum Total Users</label>
+                      <label htmlFor="max-total-users" className="text-sm font-medium">Maximum Total Users</label>
                       <input
+                        id="max-total-users"
                         type="number"
                         min={1}
                         max={10000}
                         value={capacityForm.maxTotalUsers}
-                        onChange={(e) => setCapacityForm({ ...capacityForm, maxTotalUsers: parseInt(e.target.value) || 1 })}
+                        onChange={(e) => setCapacityForm({ ...capacityForm, maxTotalUsers: Number.parseInt(e.target.value, 10) || 1 })}
                         className="h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                       />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-sm font-medium">Maximum Admin Users</label>
+                      <label htmlFor="max-admin-users" className="text-sm font-medium">Maximum Admin Users</label>
                       <input
+                        id="max-admin-users"
                         type="number"
                         min={0}
                         max={10000}
                         value={capacityForm.maxAdminUsers}
-                        onChange={(e) => setCapacityForm({ ...capacityForm, maxAdminUsers: parseInt(e.target.value) || 0 })}
+                        onChange={(e) => setCapacityForm({ ...capacityForm, maxAdminUsers: Number.parseInt(e.target.value, 10) || 0 })}
                         className="h-9 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                       />
                     </div>
@@ -778,7 +785,7 @@ export default function CompanyDetailsPage() {
                           className="mt-4 grid gap-3 border-t pt-4 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end"
                           onSubmit={(event) => {
                             event.preventDefault();
-                            handleUserPasswordReset(record.id);
+                            void handleUserPasswordReset(record.id);
                           }}
                         >
                           <label className="space-y-1 text-sm">

@@ -737,23 +737,28 @@ export default function CalendarPage() {
                         return (
                           <div
                             key={day.toISOString()}
-                            onClick={() => {
-                              const start = new Date(day);
-                              start.setHours(9, 0, 0, 0);
-                              openCreate(start);
-                            }}
                             onDragOver={(event) => event.preventDefault()}
                             onDrop={(event) => handleDrop(event, day)}
                             className={cn(
-                              "min-h-28 min-w-0 cursor-pointer overflow-hidden border-b border-r p-1.5 transition-colors hover:bg-muted/30",
+                              "relative min-h-28 min-w-0 overflow-hidden border-b border-r p-1.5 transition-colors",
                               !isSameMonth(day, selectedDate) && "bg-muted/20 text-muted-foreground",
                               isToday(day) && "bg-primary/[0.035]"
                             )}
                           >
-                            <div className={cn("mb-1 flex h-6 w-6 items-center justify-center rounded-full text-xs", isToday(day) && "bg-primary font-semibold text-primary-foreground")}>
+                            <button
+                              type="button"
+                              aria-label={`Create activity on ${format(day, "EEEE, MMMM d")}`}
+                              onClick={() => {
+                                const start = new Date(day);
+                                start.setHours(9, 0, 0, 0);
+                                openCreate(start);
+                              }}
+                              className="absolute inset-0 z-0 h-full w-full cursor-pointer border-0 bg-transparent p-0 hover:bg-muted/30"
+                            />
+                            <div className={cn("relative z-10 mb-1 flex h-6 w-6 items-center justify-center rounded-full text-xs", isToday(day) && "bg-primary font-semibold text-primary-foreground")}>
                               {format(day, "d")}
                             </div>
-                            <div className="space-y-1">
+                            <div className="relative z-10 space-y-1">
                               {dayActivities.slice(0, 4).map((activity) => (
                                 <ActivityEvent key={activity.id} activity={activity} compact onOpen={openDetails} />
                               ))}

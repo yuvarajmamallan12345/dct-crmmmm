@@ -22,6 +22,8 @@ export interface PaymentPlanInput {
   milestones: PaymentPlanMilestoneInput[];
 }
 
+const MAX_CURRENCY_AMOUNT = Number.MAX_SAFE_INTEGER / 100;
+
 const toHundredths = (value: number) => Math.round(value * 100);
 
 export function paymentPlanTotal(milestones: Array<{ percentage: number }>): number {
@@ -88,7 +90,7 @@ export function validatePaymentPlan(plan: PaymentPlanInput): string[] {
   if (plan.bookingAdvanceAmount != null) {
     if (!Number.isFinite(plan.bookingAdvanceAmount) || plan.bookingAdvanceAmount < 0) {
       errors.push('Booking Advance Amount must be a non-negative number.');
-    } else if (plan.bookingAdvanceAmount > 9999999999999999.99) {
+    } else if (plan.bookingAdvanceAmount > MAX_CURRENCY_AMOUNT) {
       errors.push('Booking Advance Amount exceeds the supported currency range.');
     } else if (Math.abs(plan.bookingAdvanceAmount * 100 - Math.round(plan.bookingAdvanceAmount * 100)) > 1e-6) {
       errors.push('Booking Advance Amount can have at most 2 decimal places.');
@@ -97,7 +99,7 @@ export function validatePaymentPlan(plan: PaymentPlanInput): string[] {
   if (plan.corpusFundAmount != null) {
     if (!Number.isFinite(plan.corpusFundAmount) || plan.corpusFundAmount < 0) {
       errors.push('Corpus Fund Amount must be a non-negative number.');
-    } else if (plan.corpusFundAmount > 9999999999999999.99) {
+    } else if (plan.corpusFundAmount > MAX_CURRENCY_AMOUNT) {
       errors.push('Corpus Fund Amount exceeds the supported currency range.');
     } else if (Math.abs(plan.corpusFundAmount * 100 - Math.round(plan.corpusFundAmount * 100)) > 1e-6) {
       errors.push('Corpus Fund Amount can have at most 2 decimal places.');

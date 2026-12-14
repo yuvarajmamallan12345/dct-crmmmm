@@ -153,7 +153,8 @@ function normalizeItem(raw: any, index: number): LayoutItem | null {
 function normalizeSection(raw: any, index: number): LayoutSection {
   const columns: LayoutColumn = raw?.columns === 1 ? 1 : 2;
   const items = Array.isArray(raw?.items)
-    ? raw.items.map(normalizeItem).filter((item: LayoutItem | null): item is LayoutItem => !!item)
+    ? raw.items.map((item: unknown, index: number) => normalizeItem(item, index))
+      .filter((item: LayoutItem | null): item is LayoutItem => !!item)
       .map((item: LayoutItem) => columns === 1 ? { ...item, column: 1 as const } : item)
     : [];
   return {
@@ -178,7 +179,7 @@ export function parseLayoutDocument(raw: unknown, name = 'Layout'): LayoutDocume
   if (isVersion2Layout(value)) {
     const source = value as LayoutDocument;
     const sections = Array.isArray(source.sections) && source.sections.length
-      ? source.sections.map(normalizeSection)
+      ? source.sections.map((section, index) => normalizeSection(section, index))
       : [emptySection('Information', 0)];
     return {
       version: 2,

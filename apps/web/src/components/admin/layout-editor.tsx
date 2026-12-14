@@ -43,6 +43,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import api from "@/lib/api";
 import {
+  Check,
   ChevronDown,
   ChevronUp,
   Eye,
@@ -929,25 +930,33 @@ function FieldSlot({
         if (previewRef.current) event.dataTransfer.setDragImage(previewRef.current, 0, 0);
         onDragStart();
       }}
-      onClick={(event) => {
-        if (item.type !== "field") return;
-        onToggle(item.id, event.metaKey || event.ctrlKey);
-      }}
       className={`flex select-none items-center gap-2 px-2 py-1.5 text-sm ${selected ? "bg-sky-50" : ""}`}
     >
-      {item.type === "field" && (
-        <input
-          type="checkbox"
+      {item.type === "field" ? (
+        <button
+          type="button"
           aria-label={`Select ${label}`}
-          checked={selected}
-          onChange={() => onToggle(item.id, true)}
-          onClick={(event) => event.stopPropagation()}
-        />
+          aria-pressed={selected}
+          onClick={(event) => onToggle(item.id, event.metaKey || event.ctrlKey)}
+          className="flex min-w-0 flex-1 items-center gap-2 rounded text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span
+            aria-hidden="true"
+            className={`grid h-4 w-4 shrink-0 place-items-center rounded border ${selected ? "border-primary bg-primary text-primary-foreground" : "border-slate-400 bg-white"}`}
+          >
+            {selected && <Check className="h-3 w-3" />}
+          </span>
+          <span ref={previewRef} className="w-40 shrink-0 truncate text-muted-foreground">{label}</span>
+          <span className="min-w-0 flex-1 truncate">{label}</span>
+          {item.required && <span className="text-destructive" title="Required">*</span>}
+          {(item.readOnly || isLocked) && <Lock className="h-3.5 w-3.5 text-muted-foreground" aria-label={isLocked ? "System field" : "Read-only"} />}
+        </button>
+      ) : (
+        <>
+          <span ref={previewRef} className="w-40 shrink-0 truncate text-muted-foreground">{label}</span>
+          <span className="min-w-0 flex-1 truncate" />
+        </>
       )}
-      <span ref={previewRef} className="w-40 shrink-0 truncate text-muted-foreground">{label}</span>
-      <span className="min-w-0 flex-1 truncate">{item.type === "blank" ? "" : label}</span>
-      {item.required && <span className="text-destructive" title="Required">*</span>}
-      {(item.readOnly || isLocked) && <Lock className="h-3.5 w-3.5 text-muted-foreground" aria-label={isLocked ? "System field" : "Read-only"} />}
       {item.type === "field" && (
         <button type="button" aria-label={`Properties for ${label}`} onClick={(event) => { event.stopPropagation(); onProperties(); }}>
           <Wrench className="h-3.5 w-3.5 text-muted-foreground" />

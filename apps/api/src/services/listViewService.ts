@@ -189,7 +189,12 @@ export function parseModule(value: unknown): ListModule | null {
 const apiNamePattern = /^[a-z][a-z0-9_]{0,60}$/;
 
 export function normalizeApiName(name: string, explicit?: string) {
-  const source = (explicit?.trim() || name).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60);
+  const normalized = (explicit?.trim() || name).toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  let start = 0;
+  let end = normalized.length;
+  while (start < end && normalized[start] === '_') start += 1;
+  while (end > start && normalized[end - 1] === '_') end -= 1;
+  const source = normalized.slice(start, end).slice(0, 60);
   const prefixed = /^[a-z]/.test(source) ? source : `view_${source || 'list'}`;
   return prefixed.slice(0, 61);
 }

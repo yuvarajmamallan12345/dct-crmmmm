@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { FieldRenderer, FieldDefinition } from "./field-renderer";
 import { Save, X } from "lucide-react";
-import { layoutSectionsForForm, type LayoutFormSection } from "@dct-crm/shared";
+import { isValidEmailFormat, layoutSectionsForForm, type LayoutFormSection } from "@dct-crm/shared";
 import { searchRelatedRecord } from "@/lib/related-record-lookup";
 
 const EMPTY_DATA: Record<string, unknown> = {};
@@ -107,7 +107,7 @@ export function DynamicForm({
         let hasTypeError = false;
         switch (field.fieldType) {
           case "email":
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value))) {
+            if (!isValidEmailFormat(String(value))) {
               newErrors[field.name] = `${field.label} must be a valid email`;
               hasTypeError = true;
             }
@@ -131,7 +131,7 @@ export function DynamicForm({
           case "decimal":
           case "currency":
           case "percentage":
-            if (isNaN(Number(value))) {
+            if (Number.isNaN(Number(value))) {
               newErrors[field.name] = `${field.label} must be a valid number`;
               hasTypeError = true;
             }

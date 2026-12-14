@@ -1,6 +1,7 @@
+import { randomBytes } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@dct-crm/db';
-import { PHONE_REQUIRED_MESSAGE } from '@dct-crm/shared';
+import { isValidEmailFormat, PHONE_REQUIRED_MESSAGE } from '@dct-crm/shared';
 import { resolveUserPhoneChange } from './userPhone';
 
 export type UserImportRowResult = {
@@ -24,7 +25,7 @@ export function validateUserImportRow(
     return { error: 'System login fields cannot be imported' };
   }
   if (!email) return { error: 'Email is required' };
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: 'Email is invalid' };
+  if (!isValidEmailFormat(email)) return { error: 'Email is invalid' };
   if (!firstName) return { error: 'First name is required' };
   if (!String(row.phone ?? '').trim()) return { error: PHONE_REQUIRED_MESSAGE };
   const phone = resolveUserPhoneChange({
@@ -59,7 +60,7 @@ export async function importUserRows(input: {
       continue;
     }
     try {
-      const passwordHash = await bcrypt.hash(parsed.password || Math.random().toString(36).slice(-12), 12);
+      const passwordHash = await bcrypt.hash(parsed.password || randomBytes(18).toString('base64url'), 12);
       const user = await prisma.user.create({
         data: {
           tenantId: input.tenantId,

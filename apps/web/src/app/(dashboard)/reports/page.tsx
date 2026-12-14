@@ -562,7 +562,6 @@ function ReportsContent() {
               placeholder="Search folders..."
               aria-label="Search folders"
               className="h-10 w-full rounded-md border bg-background pl-9 pr-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-              autoFocus
             />
           </label>
           {moveError && (

@@ -127,8 +127,6 @@ function sampleString(fieldName: string, format?: string): string {
   if (key.includes('aadhaar')) return '1234';
   if (key === 'pan' || key === 'pannumber') return 'ABCDE1234F';
   if (key === 'company') return 'Example Company';
-  if (key === 'lastname') return 'Example';
-  if (key === 'firstname' || key === 'name' || key === 'receivedfrom') return 'Example';
   if (key === 'number') return 'A-101';
   if (key === 'nationality') return 'Indian';
   if (key === 'salutation') return 'Mr';
@@ -251,17 +249,12 @@ function typeLabel(schema: ZodTypeAny): string {
     if (labels.includes('integer')) return 'integer';
     if (labels.includes('number')) return 'number';
     if (labels.includes('boolean')) return 'boolean';
-    return 'string';
   }
-  if (name === 'ZodString') return 'string';
   if (name === 'ZodNumber') return inner._def.checks?.some((check: { kind: string }) => check.kind === 'int') ? 'integer' : 'number';
   if (name === 'ZodBoolean') return 'boolean';
   if (name === 'ZodEnum' || name === 'ZodNativeEnum') return 'enum';
   if (name === 'ZodArray') return 'array';
-  if (name === 'ZodObject') return 'object';
-  if (name === 'ZodRecord') return 'object';
-  if (name === 'ZodLiteral') return 'string';
-  if (name === 'ZodUnion') return 'string';
+  if (name === 'ZodObject' || name === 'ZodRecord') return 'object';
   return 'string';
 }
 

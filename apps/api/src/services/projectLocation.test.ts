@@ -13,6 +13,10 @@ describe("coordinatesFromStoredMapUrl", () => {
     });
     expect(coordinatesFromStoredMapUrl(null)).toBeNull();
     expect(coordinatesFromStoredMapUrl("not a url")).toBeNull();
+    expect(coordinatesFromStoredMapUrl("https://www.google.com/maps?q=-28.5%2C+77.25")).toEqual({
+      latitude: -28.5,
+      longitude: 77.25,
+    });
   });
 });
 

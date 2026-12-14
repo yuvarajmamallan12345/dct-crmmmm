@@ -178,15 +178,15 @@ const view = (
   module: ListModule,
   slug: string,
   name: string,
-  filters: FilterSet = { logic: 'AND', rules: [] },
-  extra: Pick<SystemListView, 'preset' | 'presetLabel'> = {},
+  { logic = 'AND', rules = [] }: Partial<FilterSet> = {},
+  extra?: Pick<SystemListView, 'preset' | 'presetLabel'>,
 ): SystemListView => ({
   key: `system:${module}:${slug}`,
   module,
   name,
   apiName: slug.replace(/-/g, '_'),
-  filters,
-  ...extra,
+  filters: { logic, rules },
+  ...(extra ?? {}),
 });
 
 const rule = (field: string, operator: FilterOperator, value?: string): FilterRule => ({ field, operator, value });

@@ -511,6 +511,18 @@ describe('Super Admin custom project layout API', () => {
     deleteFile(getProjectLayoutPath(storedKey));
   });
 
+  it('rejects drawing uploads larger than 8 MB', async () => {
+    database.isSuperAdmin = true;
+    const baseUrl = await startServer();
+    const body = new FormData();
+    body.append('drawing', new Blob([new Uint8Array(8 * 1024 * 1024 + 1)], { type: 'application/pdf' }), 'large.pdf');
+    const response = await fetch(`${baseUrl}/tenants/tenant-a/projects/project-a/upload`, { method: 'POST', body });
+
+    expect(response.status).toBe(413);
+    expect(await response.json()).toMatchObject({ error: 'Drawing exceeds the 8 MB upload limit' });
+    expect(database.layoutCreate).not.toHaveBeenCalled();
+  });
+
   it('rejects a mismatched file signature and removes the uploaded content', async () => {
     database.isSuperAdmin = true;
     const baseUrl = await startServer();

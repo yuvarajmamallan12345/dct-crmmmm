@@ -51,6 +51,14 @@ describe('user phone', () => {
     });
   });
 
+  it('rejects malformed email addresses in user imports', () => {
+    expect(validateUserImportRow({
+      email: 'not-an-email',
+      firstName: 'Sam',
+      phone: '98765 43210',
+    }, '91')).toEqual({ error: 'Email is invalid' });
+  });
+
   it('hides password and token fields from the User object', () => {
     expect(isHiddenUserField('passwordHash')).toBe(true);
     expect(isHiddenUserField('passwordResetToken')).toBe(true);

@@ -114,10 +114,9 @@ router.post('/try', async (req: AuthRequest, res: Response) => {
   if (!resolved.baseUrl) {
     return res.status(400).json({ success: false, error: resolved.warning || 'No public API URL is configured.' });
   }
-  const url = new URL(
-    input.path.replace(/^\/+/, ''),
-    `${resolved.baseUrl.replace(/\/+$/, '')}/`,
-  );
+  let baseUrlEnd = resolved.baseUrl.length;
+  while (baseUrlEnd > 0 && resolved.baseUrl[baseUrlEnd - 1] === '/') baseUrlEnd -= 1;
+  const url = new URL(input.path.slice(1), `${resolved.baseUrl.slice(0, baseUrlEnd)}/`);
   if (url.host !== new URL(resolved.baseUrl).host) {
     return res.status(400).json({ success: false, error: 'That path is not in the API catalog' });
   }

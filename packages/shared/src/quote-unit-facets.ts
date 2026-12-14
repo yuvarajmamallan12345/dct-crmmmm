@@ -58,6 +58,21 @@ export type QuoteDrillStep = 'empty' | 'type' | 'tower' | 'floor' | 'config' | '
 
 const PROPERTY_ORDER = ['Apartment', 'Villa', 'Plot'];
 
+function findBhkBedrooms(value: string): string | undefined {
+  for (let index = 0; index < value.length; index += 1) {
+    if (value[index] < '0' || value[index] > '9') continue;
+    const start = index;
+    while (index < value.length && value[index] >= '0' && value[index] <= '9') index += 1;
+    const end = index;
+    let markerIndex = end;
+    while (markerIndex < value.length && value[markerIndex].trim() === '') markerIndex += 1;
+    if (value.slice(markerIndex, markerIndex + 3).toLowerCase() === 'bhk') {
+      return value.slice(start, end);
+    }
+  }
+  return undefined;
+}
+
 export function formatQuoteFloor(floor: number): string {
   if (floor === 0) return 'Ground';
   const mod100 = Math.abs(floor) % 100;
@@ -77,8 +92,8 @@ export function formatQuoteFloor(floor: number): string {
 export function classifyQuoteUnit(type?: string | null): QuoteUnitClassification {
   const raw = (type || '').trim();
   const value = raw.toLowerCase();
-  const bedrooms = raw.match(/(\d+)\s*bhk/i);
-  const configuration = bedrooms ? `${bedrooms[1]} BHK` : null;
+  const bedrooms = findBhkBedrooms(raw);
+  const configuration = bedrooms ? `${bedrooms} BHK` : null;
   if (!raw) return { propertyType: 'Other', configuration: null };
   if (value === 'plot' || value === 'land' || value.includes('plot')) {
     return { propertyType: 'Plot', configuration: null };

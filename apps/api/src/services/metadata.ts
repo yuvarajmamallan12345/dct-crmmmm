@@ -3,7 +3,7 @@ import { EffectivePermissionService } from './effectivePermissions';
 import { REPORT_OBJECTS } from '../reports/report-metadata';
 import { ensureUserObjectOnce, omitHiddenUserFields } from './userObject';
 import { ensureRoundRobinObjectsOnce } from './roundRobinObjects';
-import { parseLayoutDocument } from '@dct-crm/shared';
+import { isValidEmailFormat, parseLayoutDocument } from '@dct-crm/shared';
 
 const metadataCache = new Map<string, { data: any; expires: number }>();
 const metadataLoads = new Map<string, Promise<unknown>>();
@@ -465,15 +465,15 @@ export function validateFieldValue(fieldDef: any, value: any): { valid: boolean;
         return { valid: false, error: `${fieldDef.label} must be a valid time` };
       break;
     case 'number':
-      if (isNaN(Number(value))) return { valid: false, error: `${fieldDef.label} must be a number` };
+      if (Number.isNaN(Number(value))) return { valid: false, error: `${fieldDef.label} must be a number` };
       break;
     case 'decimal':
     case 'currency':
     case 'percentage':
-      if (isNaN(Number(value))) return { valid: false, error: `${fieldDef.label} must be a valid number` };
+      if (Number.isNaN(Number(value))) return { valid: false, error: `${fieldDef.label} must be a valid number` };
       break;
     case 'email':
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value)))
+      if (!isValidEmailFormat(String(value)))
         return { valid: false, error: `${fieldDef.label} must be a valid email` };
       break;
     case 'phone':
@@ -488,10 +488,10 @@ export function validateFieldValue(fieldDef: any, value: any): { valid: boolean;
       if (typeof value !== 'boolean') return { valid: false, error: `${fieldDef.label} must be true or false` };
       break;
     case 'date':
-      if (isNaN(Date.parse(String(value)))) return { valid: false, error: `${fieldDef.label} must be a valid date` };
+      if (Number.isNaN(Date.parse(String(value)))) return { valid: false, error: `${fieldDef.label} must be a valid date` };
       break;
     case 'dateTime':
-      if (isNaN(Date.parse(String(value)))) return { valid: false, error: `${fieldDef.label} must be a valid date/time` };
+      if (Number.isNaN(Date.parse(String(value)))) return { valid: false, error: `${fieldDef.label} must be a valid date/time` };
       break;
     case 'picklist':
       break;

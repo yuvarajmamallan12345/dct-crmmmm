@@ -172,6 +172,13 @@ describe('payment plan validation', () => {
     expect(state.plan.create).not.toHaveBeenCalled();
   });
 
+  it('rejects currency amounts beyond safe cent precision', async () => {
+    const unsafeAmount = 1_000_000_000_000_000;
+    expect((await call('POST', '/', planBody([100], { bookingAdvanceAmount: unsafeAmount }))).status).toBe(400);
+    expect((await call('POST', '/', planBody([100], { corpusFundAmount: unsafeAmount }))).status).toBe(400);
+    expect(state.plan.create).not.toHaveBeenCalled();
+  });
+
   it('rejects duplicate or empty milestone names and a default that is inactive', async () => {
     const duplicate = planBody([50, 50]);
     duplicate.milestones[1].name = 'm1';

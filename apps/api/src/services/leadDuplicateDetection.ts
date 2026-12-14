@@ -1,5 +1,6 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '@dct-crm/db';
+import { isValidEmailFormat } from '@dct-crm/shared';
 
 type Database = Prisma.TransactionClient | typeof prisma;
 
@@ -194,7 +195,7 @@ export function validateLeadContactInput(input: LeadDuplicateInput): Array<{ fie
   }
   for (const email of input.emails) {
     const value = email.value?.trim();
-    if (value && (value.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))) {
+    if (value && (value.length > 254 || !isValidEmailFormat(value))) {
       errors.push({ field: email.field, message: 'Enter a valid email address.' });
     }
   }
@@ -532,7 +533,7 @@ export async function findLeadDuplicates(
           ownerId: lead.ownerId,
           projectId: lead.projectId,
           createdAt: lead.createdAt,
-        }, matchedFields: [...matchedFields].sort(), ambiguous, evidence: [...evidence.values()] }]
+        }, matchedFields: [...matchedFields].sort((a, b) => a.localeCompare(b)), ambiguous, evidence: [...evidence.values()] }]
       : [];
   }).sort((left, right) =>
     left.lead.createdAt.getTime() - right.lead.createdAt.getTime() ||
@@ -558,7 +559,7 @@ export async function findLeadDuplicatesBatch(
       if (!evidence.length) return [];
       return [{
         ...match,
-        matchedFields: [...new Set(evidence.map((item) => item.field))].sort(),
+        matchedFields: [...new Set(evidence.map((item) => item.field))].sort((a, b) => a.localeCompare(b)),
         ambiguous: evidence.some((item) => item.ambiguous),
         evidence,
       }];
@@ -581,7 +582,7 @@ export async function acquireLeadDuplicateLocks(
       return normalized ? [`EMAIL:${normalized}`] : [];
     }),
   ];
-  for (const key of [...new Set(lockKeys)].sort()) {
+  for (const key of [...new Set(lockKeys)].sort((a, b) => a.localeCompare(b))) {
     await tx.$executeRaw(Prisma.sql`
       SELECT pg_advisory_xact_lock(hashtextextended(${`LEAD_DUPLICATE:${tenantId}:${key}`}, 0))
     `);

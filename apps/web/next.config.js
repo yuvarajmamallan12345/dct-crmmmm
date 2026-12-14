@@ -45,8 +45,10 @@ const nextConfig = {
   async rewrites() {
     const backendUrl = process.env.BACKEND_URL
       || (process.env.NODE_ENV === 'development' ? 'http://127.0.0.1:3001' : '');
+    let backendUrlEnd = backendUrl.length;
+    while (backendUrlEnd > 0 && backendUrl[backendUrlEnd - 1] === '/') backendUrlEnd -= 1;
     const destination = backendUrl
-      ? `${backendUrl.replace(/\/+$/, '')}/api/:path*`
+      ? `${backendUrl.slice(0, backendUrlEnd)}/api/:path*`
       : '/api/proxy/api/:path*';
 
     return {

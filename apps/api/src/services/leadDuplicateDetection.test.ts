@@ -99,7 +99,10 @@ describe('lead contact normalization', () => {
         { field: 'phone', value: 'call me 123', countryCode: '000' },
         { field: 'secondaryPhone', value: '(123)', countryCode: '91' },
       ],
-      emails: [{ field: 'secondaryEmail', value: 'not-an-email' }],
+      emails: [
+        { field: 'secondaryEmail', value: 'not-an-email' },
+        { field: 'email', value: 'valid.user+tag@example.test' },
+      ],
     })).toEqual([
       { field: 'countryCode', message: 'Enter a valid country calling code (1 to 3 digits).' },
       { field: 'secondaryPhone', message: 'Secondary phone must contain 7 to 12 national digits and use a valid phone format.' },

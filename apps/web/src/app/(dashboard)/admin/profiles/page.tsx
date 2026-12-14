@@ -160,7 +160,7 @@ function ProfilesPageContent() {
   }, [toast]);
 
   React.useEffect(() => {
-    fetchProfiles();
+    fetchProfiles().catch((error) => console.error("Unexpected profile load failure:", error));
   }, [fetchProfiles]);
 
   React.useEffect(() => {
@@ -231,7 +231,7 @@ function ProfilesPageContent() {
       }
       setDialogOpen(false);
       setFormData(emptyForm);
-      fetchProfiles();
+      await fetchProfiles();
     } catch (err: any) {
       toast({ title: "Error", description: err?.message || "Operation failed", variant: "destructive" as any });
     } finally {
@@ -247,7 +247,7 @@ function ProfilesPageContent() {
       toast({ title: "Success", description: "Profile deleted successfully" });
       setDeleteDialogOpen(false);
       setDeleteTarget(null);
-      fetchProfiles();
+      await fetchProfiles();
     } catch (err: any) {
       toast({ title: "Error", description: err?.message || "Delete failed", variant: "destructive" as any });
     } finally {
@@ -332,7 +332,7 @@ function ProfilesPageContent() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <p className="text-destructive mb-4">{error}</p>
-            <Button onClick={fetchProfiles} variant="outline">Retry</Button>
+            <Button onClick={() => fetchProfiles().catch((error) => console.error("Unexpected profile retry failure:", error))} variant="outline">Retry</Button>
           </CardContent>
         </Card>
       </div>
@@ -474,7 +474,7 @@ function ProfilesPageContent() {
                               <Edit className="mr-2 h-4 w-4" />
                               Edit
                             </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => openPermDialog(profile)}>
+                            <DropdownMenuItem onClick={() => openPermDialog(profile).catch((error) => console.error("Unexpected permission dialog failure:", error))}>
                               <Shield className="mr-2 h-4 w-4" />
                               Manage Permissions
                             </DropdownMenuItem>
@@ -565,7 +565,10 @@ function ProfilesPageContent() {
                 : "Update profile information and permissions."}
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={(e) => { e.preventDefault(); handleSave(); }}>
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            handleSave().catch((error) => console.error("Unexpected profile save failure:", error));
+          }}>
             <div className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="name">Name *</Label>
@@ -650,7 +653,7 @@ function ProfilesPageContent() {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleDelete}
+              onClick={() => handleDelete().catch((error) => console.error("Unexpected profile deletion failure:", error))}
               disabled={deleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
@@ -698,7 +701,7 @@ function ProfilesPageContent() {
                             variant={isAssigned ? "default" : "outline"}
                             size="sm"
                             className="text-xs h-7"
-                            onClick={() => handleToggleProfilePerm(p.id)}
+                            onClick={() => handleToggleProfilePerm(p.id).catch((error) => console.error("Unexpected profile permission update failure:", error))}
                           >
                             {isAssigned && <Check className="h-3 w-3 mr-1" />}
                             {p.label}

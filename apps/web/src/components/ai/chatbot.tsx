@@ -318,7 +318,7 @@ export function Chatbot() {
                           variant="outline"
                           size="sm"
                           className="text-xs h-7"
-                          onClick={() => handleSend(q)}
+                          onClick={() => handleSend(q).catch((error) => console.error("Unexpected chatbot send failure:", error))}
                         >
                           {q}
                         </Button>
@@ -332,7 +332,7 @@ export function Chatbot() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  handleSend();
+                  handleSend().catch((error) => console.error("Unexpected chatbot send failure:", error));
                 }}
                 className="flex gap-2"
               >

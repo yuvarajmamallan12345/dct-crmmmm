@@ -57,6 +57,7 @@ export function ObjectList({ objectName }: { objectName: string }) {
   const [showEditDialog, setShowEditDialog] = React.useState(false);
   const [editingRecord, setEditingRecord] = React.useState<any>(null);
   const [deleteRecord, setDeleteRecord] = React.useState<any>(null);
+  const [deleteError, setDeleteError] = React.useState("");
   const permissions = {
     canCreate: hasPermission(objectName, "create"),
     canRead: hasPermission(objectName, "read"),
@@ -65,12 +66,12 @@ export function ObjectList({ objectName }: { objectName: string }) {
   };
 
   React.useEffect(() => {
-    loadMetadata();
+    void loadMetadata();
   }, [objectName]);
 
   React.useEffect(() => {
     if (metadata) {
-      loadRecords();
+      void loadRecords();
     }
   }, [metadata, currentPage]);
 
@@ -109,7 +110,7 @@ export function ObjectList({ objectName }: { objectName: string }) {
   const handleCreate = async (data: Record<string, any>) => {
     await dynamicRecordApi.create(objectName, data);
     setShowCreateDialog(false);
-    loadRecords();
+    await loadRecords();
   };
 
   const handleEdit = async (data: Record<string, any>) => {
@@ -117,14 +118,20 @@ export function ObjectList({ objectName }: { objectName: string }) {
     await dynamicRecordApi.update(objectName, editingRecord.id, data);
     setShowEditDialog(false);
     setEditingRecord(null);
-    loadRecords();
+    await loadRecords();
   };
 
   const handleDelete = async () => {
     if (!deleteRecord) return;
-    await dynamicRecordApi.delete(objectName, deleteRecord.id);
-    setDeleteRecord(null);
-    loadRecords();
+    try {
+      await dynamicRecordApi.delete(objectName, deleteRecord.id);
+      setDeleteRecord(null);
+      setDeleteError("");
+      await loadRecords();
+    } catch (error) {
+      console.error("Failed to delete record:", error);
+      setDeleteError(error instanceof Error ? error.message : "Unable to delete record. Please try again.");
+    }
   };
 
   const handleView = (record: any) => {
@@ -212,7 +219,10 @@ export function ObjectList({ objectName }: { objectName: string }) {
         onPageChange={setCurrentPage}
         onView={handleView}
         onEdit={handleEditClick}
-        onDelete={setDeleteRecord}
+        onDelete={(record) => {
+          setDeleteError("");
+          setDeleteRecord(record);
+        }}
         canCreate={permissions.canCreate && !metadata.approvalDataSource}
         canUpdate={permissions.canUpdate && !metadata.approvalDataSource}
         canDelete={permissions.canDelete && !metadata.approvalDataSource}
@@ -264,13 +274,17 @@ export function ObjectList({ objectName }: { objectName: string }) {
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={!!deleteRecord} onOpenChange={() => setDeleteRecord(null)}>
+      <AlertDialog open={!!deleteRecord} onOpenChange={() => {
+        setDeleteRecord(null);
+        setDeleteError("");
+      }}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
             <AlertDialogDescription>
               This action cannot be undone. This will permanently delete the record.
             </AlertDialogDescription>
+            {deleteError && <p role="alert" className="text-sm text-destructive">{deleteError}</p>}
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>

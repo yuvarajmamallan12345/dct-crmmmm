@@ -804,7 +804,7 @@ export async function createSalesforceLeadRRBatchContext(
   tenantId: string,
   requestedUserTypes: RRMemberUserType[],
 ): Promise<SalesforceLeadRRBatchContext | null> {
-  const userTypes = [...new Set(requestedUserTypes)].filter((type) => type !== 'CRM').sort();
+  const userTypes = [...new Set(requestedUserTypes)].filter((type) => type !== 'CRM').sort((a, b) => a.localeCompare(b));
   if (!userTypes.length) return null;
 
   // Lock is taken only when counters are persisted (see persistSalesforceLeadRRBatchContext),
@@ -898,7 +898,7 @@ export async function persistSalesforceLeadRRBatchContext(
   context: SalesforceLeadRRBatchContext | null,
 ) {
   if (!context) return;
-  for (const userType of [...context.userTypes].sort()) {
+  for (const userType of [...context.userTypes].sort((a, b) => a.localeCompare(b))) {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`${context.tenantId}:RR_LEAD:${userType}`}, 0))`;
   }
   for (const [queueId, update] of context.queueCounters) {

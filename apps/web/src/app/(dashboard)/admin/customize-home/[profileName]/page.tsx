@@ -1582,7 +1582,6 @@ function HomepageBuilder() {
                     ref={(node) => {
                       canvasRef.current = node;
                     }}
-                    onClick={() => setSelectedWidgetId(null)}
                     className="relative w-full overflow-hidden rounded-lg border border-border bg-white"
                     style={{
                       width: CANVAS_WIDTH,
@@ -1594,6 +1593,12 @@ function HomepageBuilder() {
                       backgroundColor: "white",
                     }}
                   >
+                    <button
+                      type="button"
+                      aria-label="Clear widget selection"
+                      onClick={() => setSelectedWidgetId(null)}
+                      className="absolute inset-0 z-0 w-full cursor-default border-0 bg-transparent p-0"
+                    />
                     <div
                       className="pointer-events-none z-0"
                       aria-hidden="true"
@@ -1719,14 +1724,17 @@ function HomepageBuilder() {
                           }
                         >
                           <section
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              setSelectedWidgetId(widget.id);
-                            }}
                             className={`flex h-full w-full min-h-0 flex-col overflow-hidden rounded-lg border bg-white shadow-sm ${selectedWidgetId === widget.id ? "border-primary" : "border-border"}`}
                           >
                             <div className="flex shrink-0 items-start justify-between gap-2 px-3 py-2">
-                              <div className="flex min-w-0 items-center gap-2">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                aria-label={`Select ${widget.title}`}
+                                aria-pressed={selectedWidgetId === widget.id}
+                                onClick={() => setSelectedWidgetId(widget.id)}
+                                className="flex h-auto min-w-0 flex-1 items-center justify-start gap-2 px-0 py-0 text-left"
+                              >
                                 <GripVertical className="h-3 w-3 cursor-move text-muted-foreground" />
                                 <div className="min-w-0">
                                   <h3 className="truncate text-xs font-semibold text-foreground opacity-100">
@@ -1736,7 +1744,7 @@ function HomepageBuilder() {
                                     {widget.description}
                                   </p>
                                 </div>
-                              </div>
+                              </Button>
                               <Button
                                 variant="ghost"
                                 size="icon"

@@ -118,14 +118,19 @@ const LEAD_STATUSES = new Set([
 ]);
 
 function normalizeLeadStatus(value: string): string {
-  const normalized = value.trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  const normalized = value.trim().toUpperCase()
+    .replace(/[^A-Z0-9]+/g, '_')
+    .replace(/^_+/, '');
+  let end = normalized.length;
+  while (end > 0 && normalized[end - 1] === '_') end -= 1;
+  const status = normalized.slice(0, end);
   const aliases: Record<string, string> = {
     VISIT_SCHEDULED: 'SITE_VISIT_SCHEDULED',
     SITE_VISIT_BOOKED: 'SITE_VISIT_SCHEDULED',
     VISIT_HAPPENED: 'SITE_VISIT_HAPPENED',
     SITE_VISIT_COMPLETED: 'SITE_VISIT_HAPPENED',
   };
-  return aliases[normalized] || normalized;
+  return aliases[status] || status;
 }
 
 const LEAD_IMPORT_ASSIGNMENT_DEFAULTS: Record<string, { userType?: 'Pre Sales' | 'SVC' | 'Sales'; profileNames: string[] }> = {

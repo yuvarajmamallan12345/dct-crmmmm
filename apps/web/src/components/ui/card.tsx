@@ -32,16 +32,24 @@ CardHeader.displayName = "CardHeader";
 const CardTitle = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLHeadingElement>
->(({ className, ...props }, ref) => (
-  <h3
-    ref={ref}
-    className={cn(
-      "text-sm font-medium leading-none tracking-tight",
-      className
-    )}
-    {...props}
-  />
-));
+>(({ className, children, ...props }, ref) => {
+  const content = React.Children.toArray(children);
+  if (content.length === 0 || content.every((child) => typeof child === "string" && !child.trim())) {
+    return null;
+  }
+  return (
+    <h3
+      ref={ref}
+      className={cn(
+        "text-sm font-medium leading-none tracking-tight",
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </h3>
+  );
+});
 CardTitle.displayName = "CardTitle";
 
 const CardDescription = React.forwardRef<

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
 import { companyApi } from "@/lib/api";
-import { normalizeUserPhone } from "@dct-crm/shared";
+import { isValidEmailFormat, normalizeUserPhone } from "@dct-crm/shared";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
@@ -92,7 +92,7 @@ export default function CompanyFormPage() {
       setError("Email is required");
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+    if (!isValidEmailFormat(form.email)) {
       setError("Valid email is required");
       return;
     }
@@ -110,7 +110,7 @@ export default function CompanyFormPage() {
         setError("Admin email is required");
         return;
       }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminForm.email)) {
+      if (!isValidEmailFormat(adminForm.email)) {
         setError("Valid admin email is required");
         return;
       }
@@ -315,8 +315,9 @@ export default function CompanyFormPage() {
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <label className="text-sm font-medium">Company Name <span className="text-destructive">*</span></label>
+              <label htmlFor="company-name" className="text-sm font-medium">Company Name <span className="text-destructive">*</span></label>
               <input
+                id="company-name"
                 type="text"
                 value={form.name}
                 onChange={(e) => handleChange("name", e.target.value)}
@@ -326,8 +327,9 @@ export default function CompanyFormPage() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Company Code <span className="text-destructive">*</span></label>
+              <label htmlFor="company-code" className="text-sm font-medium">Company Code <span className="text-destructive">*</span></label>
               <input
+                id="company-code"
                 type="text"
                 value={form.companyCode}
                 onChange={(e) => handleChange("companyCode", e.target.value)}
@@ -338,8 +340,9 @@ export default function CompanyFormPage() {
               <p className="text-xs text-muted-foreground">Unique identifier. Alphanumeric, hyphens, underscores only.</p>
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Email <span className="text-destructive">*</span></label>
+              <label htmlFor="company-email" className="text-sm font-medium">Email <span className="text-destructive">*</span></label>
               <input
+                id="company-email"
                 type="email"
                 value={form.email}
                 onChange={(e) => handleChange("email", e.target.value)}
@@ -349,8 +352,9 @@ export default function CompanyFormPage() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Phone <span className="text-destructive">*</span></label>
+              <label htmlFor="company-phone" className="text-sm font-medium">Phone <span className="text-destructive">*</span></label>
               <input
+                id="company-phone"
                 type="tel"
                 value={form.phone}
                 onChange={(e) => handleChange("phone", e.target.value)}
@@ -360,8 +364,9 @@ export default function CompanyFormPage() {
               />
             </div>
             <div className="space-y-2 md:col-span-2">
-              <label className="text-sm font-medium">Website</label>
+              <label htmlFor="company-website" className="text-sm font-medium">Website</label>
               <input
+                id="company-website"
                 type="text"
                 inputMode="url"
                 value={form.website}
@@ -379,8 +384,9 @@ export default function CompanyFormPage() {
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2 md:col-span-2">
-              <label className="text-sm font-medium">Address</label>
+              <label htmlFor="company-address" className="text-sm font-medium">Address</label>
               <input
+                id="company-address"
                 type="text"
                 value={form.address}
                 onChange={(e) => handleChange("address", e.target.value)}
@@ -389,8 +395,9 @@ export default function CompanyFormPage() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">City</label>
+              <label htmlFor="company-city" className="text-sm font-medium">City</label>
               <input
+                id="company-city"
                 type="text"
                 value={form.city}
                 onChange={(e) => handleChange("city", e.target.value)}
@@ -399,8 +406,9 @@ export default function CompanyFormPage() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">State</label>
+              <label htmlFor="company-state" className="text-sm font-medium">State</label>
               <input
+                id="company-state"
                 type="text"
                 value={form.state}
                 onChange={(e) => handleChange("state", e.target.value)}
@@ -409,8 +417,9 @@ export default function CompanyFormPage() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Country</label>
+              <label htmlFor="company-country" className="text-sm font-medium">Country</label>
               <input
+                id="company-country"
                 type="text"
                 value={form.country}
                 onChange={(e) => handleChange("country", e.target.value)}
@@ -419,8 +428,9 @@ export default function CompanyFormPage() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Postal Code</label>
+              <label htmlFor="company-postal-code" className="text-sm font-medium">Postal Code</label>
               <input
+                id="company-postal-code"
                 type="text"
                 value={form.postalCode}
                 onChange={(e) => handleChange("postalCode", e.target.value)}
@@ -437,8 +447,9 @@ export default function CompanyFormPage() {
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <label className="text-sm font-medium">Timezone</label>
+              <label htmlFor="company-timezone" className="text-sm font-medium">Timezone</label>
               <input
+                id="company-timezone"
                 type="text"
                 value={form.timezone}
                 onChange={(e) => handleChange("timezone", e.target.value)}
@@ -447,8 +458,9 @@ export default function CompanyFormPage() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Currency</label>
+              <label htmlFor="company-currency" className="text-sm font-medium">Currency</label>
               <input
+                id="company-currency"
                 type="text"
                 value={form.currency}
                 onChange={(e) => handleChange("currency", e.target.value)}
@@ -457,8 +469,9 @@ export default function CompanyFormPage() {
               />
             </div>
             <div className="space-y-2 md:col-span-2">
-              <label className="text-sm font-medium">Description</label>
+              <label htmlFor="company-description" className="text-sm font-medium">Description</label>
               <textarea
+                id="company-description"
                 value={form.description}
                 onChange={(e) => handleChange("description", e.target.value)}
                 placeholder="Brief description of the company..."
@@ -493,8 +506,9 @@ export default function CompanyFormPage() {
               <div className="space-y-4 rounded-lg border p-4 bg-muted/30">
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Username <span className="text-destructive">*</span></label>
+                    <label htmlFor="initial-admin-username" className="text-sm font-medium">Username <span className="text-destructive">*</span></label>
                     <input
+                      id="initial-admin-username"
                       type="text"
                       value={adminForm.username}
                       onChange={(e) => handleAdminChange("username", e.target.value)}
@@ -503,8 +517,9 @@ export default function CompanyFormPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Admin Name</label>
+                    <label htmlFor="initial-admin-name" className="text-sm font-medium">Admin Name</label>
                     <input
+                      id="initial-admin-name"
                       type="text"
                       value={adminForm.adminName}
                       onChange={(e) => handleAdminChange("adminName", e.target.value)}
@@ -513,8 +528,9 @@ export default function CompanyFormPage() {
                     />
                   </div>
                   <div className="space-y-2 md:col-span-2">
-                    <label className="text-sm font-medium">Admin Phone <span className="text-destructive">*</span></label>
+                    <label htmlFor="initial-admin-phone" className="text-sm font-medium">Admin Phone <span className="text-destructive">*</span></label>
                     <input
+                      id="initial-admin-phone"
                       type="tel"
                       value={adminForm.phone}
                       onChange={(e) => handleAdminChange("phone", e.target.value)}
@@ -523,8 +539,9 @@ export default function CompanyFormPage() {
                     />
                   </div>
                   <div className="space-y-2 md:col-span-2">
-                    <label className="text-sm font-medium">Admin Email <span className="text-destructive">*</span></label>
+                    <label htmlFor="initial-admin-email" className="text-sm font-medium">Admin Email <span className="text-destructive">*</span></label>
                     <input
+                      id="initial-admin-email"
                       type="email"
                       value={adminForm.email}
                       onChange={(e) => handleAdminChange("email", e.target.value)}
@@ -533,8 +550,9 @@ export default function CompanyFormPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Password <span className="text-destructive">*</span></label>
+                    <label htmlFor="initial-admin-password" className="text-sm font-medium">Password <span className="text-destructive">*</span></label>
                     <input
+                      id="initial-admin-password"
                       type="password"
                       value={adminForm.password}
                       onChange={(e) => handleAdminChange("password", e.target.value)}
@@ -543,8 +561,9 @@ export default function CompanyFormPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Confirm Password <span className="text-destructive">*</span></label>
+                    <label htmlFor="initial-admin-confirm-password" className="text-sm font-medium">Confirm Password <span className="text-destructive">*</span></label>
                     <input
+                      id="initial-admin-confirm-password"
                       type="password"
                       value={adminForm.confirmPassword}
                       onChange={(e) => handleAdminChange("confirmPassword", e.target.value)}

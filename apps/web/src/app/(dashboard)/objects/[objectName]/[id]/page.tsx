@@ -47,12 +47,12 @@ export default function ObjectDetailPage() {
   const [showDeleteDialog, setShowDeleteDialog] = React.useState(false);
 
   React.useEffect(() => {
-    loadMetadata();
+    loadMetadata().catch((error) => console.error("Unexpected metadata load failure:", error));
   }, [objectName]);
 
   React.useEffect(() => {
     if (metadata) {
-      loadRecord();
+      loadRecord().catch((error) => console.error("Unexpected record load failure:", error));
     }
   }, [metadata, recordId]);
 
@@ -141,7 +141,10 @@ export default function ObjectDetailPage() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleDelete}
+              onClick={() => handleDelete().catch((error) => {
+                console.error("Failed to delete record:", error);
+                setRecordError(error instanceof Error ? error.message : "Record could not be deleted.");
+              })}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Delete

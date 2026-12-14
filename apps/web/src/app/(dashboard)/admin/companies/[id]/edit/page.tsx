@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter, useParams } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
 import { companyApi } from "@/lib/api";
+import { isValidEmailFormat } from "@dct-crm/shared";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
@@ -67,13 +68,13 @@ export default function CompanyEditPage() {
         } else {
           setError("Company not found");
         }
-      } catch {
-        setError("Failed to load company");
       } finally {
         setIsLoading(false);
       }
     };
-    fetchCompany();
+    fetchCompany().catch(() => {
+      setError("Failed to load company");
+    });
   }, [companyId]);
 
   const handleChange = (field: string, value: string) => {
@@ -112,7 +113,7 @@ export default function CompanyEditPage() {
       setError("Email is required");
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+    if (!isValidEmailFormat(form.email)) {
       setError("Valid email is required");
       return;
     }
@@ -258,8 +259,9 @@ export default function CompanyEditPage() {
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <label className="text-sm font-medium">Company Name <span className="text-destructive">*</span></label>
+              <label htmlFor="company-name" className="text-sm font-medium">Company Name <span className="text-destructive">*</span></label>
               <input
+                id="company-name"
                 type="text"
                 value={form.name}
                 onChange={(e) => handleChange("name", e.target.value)}
@@ -268,8 +270,9 @@ export default function CompanyEditPage() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Company Code <span className="text-destructive">*</span></label>
+              <label htmlFor="company-code" className="text-sm font-medium">Company Code <span className="text-destructive">*</span></label>
               <input
+                id="company-code"
                 type="text"
                 value={form.companyCode}
                 onChange={(e) => handleChange("companyCode", e.target.value)}
@@ -278,8 +281,9 @@ export default function CompanyEditPage() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Email <span className="text-destructive">*</span></label>
+              <label htmlFor="company-email" className="text-sm font-medium">Email <span className="text-destructive">*</span></label>
               <input
+                id="company-email"
                 type="email"
                 value={form.email}
                 onChange={(e) => handleChange("email", e.target.value)}
@@ -288,8 +292,9 @@ export default function CompanyEditPage() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Phone <span className="text-destructive">*</span></label>
+              <label htmlFor="company-phone" className="text-sm font-medium">Phone <span className="text-destructive">*</span></label>
               <input
+                id="company-phone"
                 type="tel"
                 value={form.phone}
                 onChange={(e) => handleChange("phone", e.target.value)}
@@ -298,8 +303,9 @@ export default function CompanyEditPage() {
               />
             </div>
             <div className="space-y-2 md:col-span-2">
-              <label className="text-sm font-medium">Website</label>
+              <label htmlFor="company-website" className="text-sm font-medium">Website</label>
               <input
+                id="company-website"
                 type="text"
                 inputMode="url"
                 value={form.website}
@@ -317,8 +323,9 @@ export default function CompanyEditPage() {
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2 md:col-span-2">
-              <label className="text-sm font-medium">Address</label>
+              <label htmlFor="company-address" className="text-sm font-medium">Address</label>
               <input
+                id="company-address"
                 type="text"
                 value={form.address}
                 onChange={(e) => handleChange("address", e.target.value)}
@@ -326,8 +333,9 @@ export default function CompanyEditPage() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">City</label>
+              <label htmlFor="company-city" className="text-sm font-medium">City</label>
               <input
+                id="company-city"
                 type="text"
                 value={form.city}
                 onChange={(e) => handleChange("city", e.target.value)}
@@ -335,8 +343,9 @@ export default function CompanyEditPage() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">State</label>
+              <label htmlFor="company-state" className="text-sm font-medium">State</label>
               <input
+                id="company-state"
                 type="text"
                 value={form.state}
                 onChange={(e) => handleChange("state", e.target.value)}
@@ -344,8 +353,9 @@ export default function CompanyEditPage() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Country</label>
+              <label htmlFor="company-country" className="text-sm font-medium">Country</label>
               <input
+                id="company-country"
                 type="text"
                 value={form.country}
                 onChange={(e) => handleChange("country", e.target.value)}
@@ -353,8 +363,9 @@ export default function CompanyEditPage() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Postal Code</label>
+              <label htmlFor="company-postal-code" className="text-sm font-medium">Postal Code</label>
               <input
+                id="company-postal-code"
                 type="text"
                 value={form.postalCode}
                 onChange={(e) => handleChange("postalCode", e.target.value)}
@@ -370,8 +381,9 @@ export default function CompanyEditPage() {
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <label className="text-sm font-medium">Timezone</label>
+              <label htmlFor="company-timezone" className="text-sm font-medium">Timezone</label>
               <input
+                id="company-timezone"
                 type="text"
                 value={form.timezone}
                 onChange={(e) => handleChange("timezone", e.target.value)}
@@ -379,8 +391,9 @@ export default function CompanyEditPage() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Currency</label>
+              <label htmlFor="company-currency" className="text-sm font-medium">Currency</label>
               <input
+                id="company-currency"
                 type="text"
                 value={form.currency}
                 onChange={(e) => handleChange("currency", e.target.value)}
@@ -388,8 +401,9 @@ export default function CompanyEditPage() {
               />
             </div>
             <div className="space-y-2 md:col-span-2">
-              <label className="text-sm font-medium">Description</label>
+              <label htmlFor="company-description" className="text-sm font-medium">Description</label>
               <textarea
+                id="company-description"
                 value={form.description}
                 onChange={(e) => handleChange("description", e.target.value)}
                 rows={3}
@@ -405,8 +419,9 @@ export default function CompanyEditPage() {
           </CardHeader>
           <CardContent className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <label className="text-sm font-medium">Start Date</label>
+              <label htmlFor="company-start-date" className="text-sm font-medium">Start Date</label>
               <input
+                id="company-start-date"
                 type="date"
                 value={form.companyStartDate}
                 onChange={(e) => handleChange("companyStartDate", e.target.value)}
@@ -415,8 +430,9 @@ export default function CompanyEditPage() {
               <p className="text-xs text-muted-foreground">Date from which the company becomes active. Leave empty for immediate activation.</p>
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Expiry Date</label>
+              <label htmlFor="company-expiry-date" className="text-sm font-medium">Expiry Date</label>
               <input
+                id="company-expiry-date"
                 type="date"
                 value={form.companyExpiryDate}
                 onChange={(e) => handleChange("companyExpiryDate", e.target.value)}

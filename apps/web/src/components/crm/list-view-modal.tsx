@@ -27,6 +27,8 @@ export function ListViewModal({
   const [apiName, setApiName] = React.useState("");
   const [visibility, setVisibility] = React.useState<Visibility>("ONLY_ME");
   const [filters, setFilters] = React.useState<FilterValue[]>([]);
+  const nameInputId = React.useId();
+  const apiNameInputId = React.useId();
 
   React.useEffect(() => {
     if (initialName) setName(initialName);
@@ -37,12 +39,24 @@ export function ListViewModal({
       setApiName("");
       return;
     }
-    const slug = name
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "_")
-      .replace(/^_+|_+$/g, "")
-      .slice(0, 60);
+    const slugCharacters: string[] = [];
+    let inSeparator = false;
+    for (const character of name.trim().toLowerCase()) {
+      const isAsciiAlphaNumeric =
+        (character >= "a" && character <= "z") || (character >= "0" && character <= "9");
+      if (isAsciiAlphaNumeric) {
+        slugCharacters.push(character);
+        inSeparator = false;
+      } else if (!inSeparator) {
+        slugCharacters.push("_");
+        inSeparator = true;
+      }
+    }
+    let start = 0;
+    let end = slugCharacters.length;
+    while (start < end && slugCharacters[start] === "_") start += 1;
+    while (end > start && slugCharacters[end - 1] === "_") end -= 1;
+    const slug = slugCharacters.slice(start, end).join("").slice(0, 60);
     setApiName(slug || "list_view");
   }, [name]);
 
@@ -71,13 +85,13 @@ export function ListViewModal({
 
         <div className="space-y-4 py-2">
           <div className="space-y-2">
-            <label className="block text-xs font-semibold text-sky-700">List View Name</label>
-            <input value={name} onChange={(event) => setName(event.target.value)} className="h-10 w-full rounded-md border border-sky-200 bg-white px-3 text-sm text-slate-700 outline-none ring-0" placeholder="My active deals" />
+            <label htmlFor={nameInputId} className="block text-xs font-semibold text-sky-700">List View Name</label>
+            <input id={nameInputId} value={name} onChange={(event) => setName(event.target.value)} className="h-10 w-full rounded-md border border-sky-200 bg-white px-3 text-sm text-slate-700 outline-none ring-0" placeholder="My active deals" />
           </div>
 
           <div className="space-y-2">
-            <label className="block text-xs font-semibold text-sky-700">List View API Name</label>
-            <input value={apiName} onChange={(event) => setApiName(event.target.value)} className="h-10 w-full rounded-md border border-sky-200 bg-white px-3 text-sm text-slate-700 outline-none ring-0" placeholder="my_active_deals" />
+            <label htmlFor={apiNameInputId} className="block text-xs font-semibold text-sky-700">List View API Name</label>
+            <input id={apiNameInputId} value={apiName} onChange={(event) => setApiName(event.target.value)} className="h-10 w-full rounded-md border border-sky-200 bg-white px-3 text-sm text-slate-700 outline-none ring-0" placeholder="my_active_deals" />
           </div>
 
           <fieldset className="space-y-2 rounded-md border border-sky-100 p-3">

@@ -1,5 +1,5 @@
 import { Router, Response } from 'express';
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { prisma } from '@dct-crm/db';
 import { authenticate, AuthRequest } from '../middleware/auth';
@@ -133,7 +133,7 @@ async function runTxWithDeadlockRetry<T>(run: () => Promise<T>, attempts = 3): P
       const err = error as { code?: string; message?: string };
       const retryable = err?.code === 'P2034' || /40P01|deadlock detected/i.test(String(err?.message ?? ''));
       if (!retryable || attempt >= attempts) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 50 * attempt + Math.floor(Math.random() * 50)));
+      await new Promise((resolve) => setTimeout(resolve, 50 * attempt + randomInt(0, 50)));
     }
   }
 }

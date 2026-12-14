@@ -76,7 +76,7 @@ export function HomePresenceCards() {
           <Users className="h-6 w-6" aria-hidden="true" />
         </div>
         <h2 className="relative mt-3 text-sm font-semibold text-slate-900">Profile-wise Active Users</h2>
-        <div role="region" aria-label="Profile active user counts" tabIndex={0} className="relative mt-2 max-h-24 flex-1 space-y-1.5 overflow-y-auto pr-4 text-xs">
+        <div role="region" aria-label="Profile active user counts" className="relative mt-2 max-h-24 flex-1 space-y-1.5 overflow-y-auto pr-4 text-xs">
           {!canReadProfiles ? <p className="text-slate-500">Profile access required.</p>
             : profileError ? <p role="alert" className="text-red-700">{profileError}</p>
               : !profiles || !payload ? <p className="text-slate-500">Loading profiles...</p>

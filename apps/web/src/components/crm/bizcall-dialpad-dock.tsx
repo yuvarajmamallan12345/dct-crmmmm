@@ -1021,6 +1021,9 @@ export function BizcallDialpadDock() {
         style={floatingStyle}
         type="button"
         className="fixed bottom-4 right-4 z-50 touch-none cursor-move select-none shadow-lg"
+        aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
+        title="Use arrow keys to reposition"
+        onKeyDown={moveFloatingByKeyboard}
         onPointerDown={(event) => startFloatingDrag(event, "launcher")}
         onPointerMove={moveFloatingElement}
         onPointerUp={finishFloatingDrag}
@@ -1081,11 +1084,9 @@ export function BizcallDialpadDock() {
       <header className="flex items-center justify-between border-b px-3 py-2">
         <div
           role="group"
-          tabIndex={0}
           aria-label="Move Bizcall Dialpad"
-          title="Drag to move; use arrow keys to reposition"
+          title="Drag to move"
           className="flex min-w-0 touch-none cursor-move select-none items-center gap-2 text-sm font-medium"
-          onKeyDown={moveFloatingByKeyboard}
           onPointerDown={(event) => startFloatingDrag(event, "dock")}
           onPointerMove={moveFloatingElement}
           onPointerUp={finishFloatingDrag}
@@ -1101,7 +1102,7 @@ export function BizcallDialpadDock() {
           {activeCall && (callState === "Calling" || callState === "Connected") && (
             <Button type="button" variant="outline" size="sm" onClick={endCall}>End call</Button>
           )}
-          <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label={expanded ? "Minimize dialpad" : "Expand dialpad"} onClick={() => setExpanded((value) => !value)}>
+          <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label={expanded ? "Minimize dialpad" : "Expand dialpad"} aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown" title="Use arrow keys to reposition" onKeyDown={moveFloatingByKeyboard} onClick={() => setExpanded((value) => !value)}>
             <Phone className="h-4 w-4" />
           </Button>
           <Button type="button" variant="ghost" size="icon" className="h-7 w-7" aria-label="Reload dialpad" disabled={activeCall} onClick={resetDialpad}>

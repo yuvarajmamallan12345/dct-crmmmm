@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { listViewCatalog } from './listViewService';
+import { listViewCatalog, normalizeApiName } from './listViewService';
 
 const mocks = vi.hoisted(() => ({
   savedViews: vi.fn(),
@@ -55,5 +55,12 @@ describe('Lead list-view picklist configuration', () => {
       { value: 'HOT', label: 'Hot' },
       { value: 'WARM', label: 'Warm' },
     ]);
+  });
+});
+
+describe('list view API names', () => {
+  it('trims normalized underscores and falls back when the name has no alphanumeric characters', () => {
+    expect(normalizeApiName('!!!My View!!!')).toBe('my_view');
+    expect(normalizeApiName('!!!')).toBe('view_list');
   });
 });

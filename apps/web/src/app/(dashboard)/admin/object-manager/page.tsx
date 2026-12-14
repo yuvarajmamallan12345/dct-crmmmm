@@ -59,7 +59,7 @@ export default function ObjectManagerPage() {
   });
 
   React.useEffect(() => {
-    loadObjects();
+    loadObjects().catch((error) => console.error("Unexpected object load failure:", error));
   }, []);
 
   const loadObjects = async () => {
@@ -79,7 +79,7 @@ export default function ObjectManagerPage() {
       await objectManagerApi.createObject(newObject);
       setShowCreateDialog(false);
       setNewObject({ name: "", label: "", pluralLabel: "", description: "", icon: "database" });
-      loadObjects();
+      await loadObjects();
     } catch (error: any) {
       alert(error.response?.data?.error || "Failed to create object");
     }
@@ -90,7 +90,7 @@ export default function ObjectManagerPage() {
     try {
       await objectManagerApi.deleteObject(deleteObject.name);
       setDeleteObject(null);
-      loadObjects();
+      await loadObjects();
     } catch (error: any) {
       alert(error.response?.data?.error || "Failed to delete object");
     }
@@ -222,7 +222,10 @@ export default function ObjectManagerPage() {
 
       <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
         <DialogContent>
-          <form onSubmit={(e) => { e.preventDefault(); handleCreate(); }}>
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            handleCreate().catch((error) => console.error("Unexpected object creation failure:", error));
+          }}>
           <DialogHeader>
             <DialogTitle>Create New Object</DialogTitle>
           </DialogHeader>
@@ -305,7 +308,7 @@ export default function ObjectManagerPage() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleDelete}
+              onClick={() => handleDelete().catch((error) => console.error("Unexpected object deletion failure:", error))}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Delete

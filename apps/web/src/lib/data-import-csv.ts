@@ -202,5 +202,8 @@ function detectDelimiter(content: string): string {
     }
   }
 
-  return [...counts].reduce((best, candidate) => candidate[1] > best[1] ? candidate : best)[0];
+  return [...counts].reduce<[string, number]>(
+    (best, candidate) => candidate[1] > best[1] ? candidate : best,
+    [",", 0],
+  )[0];
 }

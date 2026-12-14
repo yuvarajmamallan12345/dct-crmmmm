@@ -1427,7 +1427,7 @@ export default function UsersPage() {
             </p>
 
             <Button
-              onClick={fetchUsers}
+              onClick={() => fetchUsers().catch((error) => console.error("Unexpected user reload failure:", error))}
               variant="outline"
             >
               Retry
@@ -1881,8 +1881,16 @@ export default function UsersPage() {
                       variant="outline"
                       onClick={async () => {
                         if (!window.confirm(`Force logout ${detailUser.name}?`)) return;
-                        await presenceApi.forceLogoutUser(detailUser.id);
-                        await fetchUsers();
+                        try {
+                          await presenceApi.forceLogoutUser(detailUser.id);
+                          await fetchUsers();
+                        } catch (error: any) {
+                          toast({
+                            title: "Unable to force logout",
+                            description: error?.response?.data?.error || error?.message || "Try again.",
+                            variant: "destructive",
+                          });
+                        }
                       }}
                     >
                       Force logout
@@ -1913,7 +1921,7 @@ export default function UsersPage() {
                     aria-label={`WorkMode for ${detailUser.name}`}
                     checked={detailUser.workMode === true}
                     disabled={detailUser.workMode === null || workModeSaving || !hasPermission("User", "edit")}
-                    onCheckedChange={(checked) => void updateWorkMode(detailUser, checked)}
+                    onCheckedChange={(checked) => updateWorkMode(detailUser, checked).catch((error) => console.error("Unexpected WorkMode update failure:", error))}
                   />
                 </div>
 
@@ -2065,7 +2073,7 @@ export default function UsersPage() {
 
                     <Button
                       variant="outline"
-                      onClick={() => void handleLoginAsUser(detailUser)}
+                      onClick={() => handleLoginAsUser(detailUser).catch((error) => console.error("Unexpected user login failure:", error))}
                     >
                       <LogIn className="mr-2 h-4 w-4" />
                       Login as user

@@ -38,7 +38,7 @@ describe('public API connectivity', () => {
   it('keeps an explicitly configured web-proxy prefix on the health URL', async () => {
     const fetcher = vi.fn(async () => new Response(null, { status: 200 }));
 
-    await testPublicApiConnectivity('https://crm.example.com/api/proxy', 'production', fetcher);
+    await testPublicApiConnectivity('https://crm.example.com/api/proxy///', 'production', fetcher);
 
     expect(fetcher).toHaveBeenCalledWith(
       new URL('https://crm.example.com/api/proxy/api/health'),

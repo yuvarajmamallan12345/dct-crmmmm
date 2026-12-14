@@ -16,6 +16,7 @@ Do not use `prisma migrate deploy` or `prisma migrate reset` for this repair. Th
 The admin-permission SQL is also copied to `packages/db/prisma/migrations/20261104130000_admin_permission_repair/migration.sql` for migration history consistency, but use the standalone SQL in this runbook if Prisma migration history blocks execution.
 
 Use the direct-endpoint connection URL supplied securely in your shell as `DATABASE_URL`:
+For the wrapper commands below, also set `PSQL_PATH` to the absolute path of the trusted `psql` executable; the script does not search `PATH`.
 
 ```sh
 psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f scripts/check-telephony-permission.sql
@@ -28,7 +29,7 @@ Run the first two commands before repair and repeat them after both repairs.
 
 ## Post-deploy check
 
-With the deployment's `DATABASE_URL` set, run:
+With the deployment's `DATABASE_URL` and absolute `PSQL_PATH` set, run:
 
 ```sh
 npm run postdeploy:check-permissions

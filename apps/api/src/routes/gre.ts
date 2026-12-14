@@ -344,7 +344,11 @@ function tokenHash(token: string): string {
 
 function publicBaseUrl(): string {
   const configured = process.env.PUBLIC_APP_URL || process.env.FRONTEND_URL;
-  if (configured) return configured.replace(/\/+$/, '');
+  if (configured) {
+    let end = configured.length;
+    while (end > 0 && configured[end - 1] === '/') end -= 1;
+    return configured.slice(0, end);
+  }
   return process.env.CORS_ORIGIN || 'http://localhost:3000';
 }
 

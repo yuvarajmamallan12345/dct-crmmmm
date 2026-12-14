@@ -33,7 +33,7 @@ export default function ObjectCreatePage() {
   const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
-    loadMetadata();
+    loadMetadata().catch((error) => console.error("Unexpected metadata load failure:", error));
   }, [objectName]);
 
   const loadMetadata = async () => {

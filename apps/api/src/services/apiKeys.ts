@@ -56,11 +56,17 @@ export class ApiKeyEncryptionError extends Error {
 
 const API_KEY_ENCRYPTION_VERSION = 1;
 
+function stripBase64Padding(value: string) {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '=') end -= 1;
+  return value.slice(0, end);
+}
+
 function encryptionKey() {
   const encoded = process.env.API_KEY_ENCRYPTION_SECRET;
   if (!encoded) throw new ApiKeyEncryptionError();
   const key = Buffer.from(encoded, 'base64');
-  if (key.length !== 32 || key.toString('base64').replace(/=+$/, '') !== encoded.replace(/=+$/, '')) {
+  if (key.length !== 32 || stripBase64Padding(key.toString('base64')) !== stripBase64Padding(encoded)) {
     throw new ApiKeyEncryptionError('API_KEY_ENCRYPTION_SECRET must be a base64-encoded 32-byte value.');
   }
   return key;

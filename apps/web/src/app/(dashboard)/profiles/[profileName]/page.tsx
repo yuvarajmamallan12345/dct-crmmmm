@@ -90,11 +90,60 @@ const profileConfig: Record<string, { title: string; description: string; accent
 };
 
 function normalizeProfileKey(name: string) {
-  return name.toLowerCase().replace(/\s+/g, "-");
+  let key = "";
+  let previousWasWhitespace = false;
+  for (const character of name.toLowerCase()) {
+    const isWhitespace = character.trim() === "";
+    if (isWhitespace) {
+      if (!previousWasWhitespace) key += "-";
+    } else {
+      key += character;
+    }
+    previousWasWhitespace = isWhitespace;
+  }
+  return key;
+}
+
+function logUnexpectedAsyncError(error: unknown) {
+  console.error("Unexpected asynchronous failure on profile page:", error);
 }
 
 function profileSlug(name: string) {
-  return name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  let slug = "";
+  let needsSeparator = false;
+  for (const character of name.toLowerCase()) {
+    const code = character.charCodeAt(0);
+    const isAsciiAlphaNumeric =
+      (code >= 97 && code <= 122) || (code >= 48 && code <= 57);
+    if (isAsciiAlphaNumeric) {
+      if (needsSeparator && slug) slug += "-";
+      slug += character;
+      needsSeparator = false;
+    } else if (slug) {
+      needsSeparator = true;
+    }
+  }
+  return slug;
+}
+
+function titleCaseIdentifier(value: string) {
+  let title = "";
+  let previousWasWordCharacter = false;
+  for (const character of value) {
+    const code = character.charCodeAt(0);
+    const isAsciiWordCharacter =
+      (code >= 97 && code <= 122) ||
+      (code >= 65 && code <= 90) ||
+      (code >= 48 && code <= 57) ||
+      code === 95;
+    const isAsciiLetter =
+      (code >= 97 && code <= 122) || (code >= 65 && code <= 90);
+    title += isAsciiLetter && !previousWasWordCharacter
+      ? character.toUpperCase()
+      : character;
+    previousWasWordCharacter = isAsciiWordCharacter;
+  }
+  return title;
 }
 
 function responseItems(response: any) {
@@ -138,7 +187,7 @@ function profileHomepageWidgetLabel(id: string) {
       ? `Report ${id.slice("report-".length)}`
       : id.startsWith("dashboard-")
         ? "Dashboard"
-        : id.replace(/[-_]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()));
+        : titleCaseIdentifier(id.replaceAll("-", " ").replaceAll("_", " ")));
 }
 
 export default function ProfileLandingPage() {
@@ -200,7 +249,7 @@ export default function ProfileLandingPage() {
   }, [params.tenantName, params.userId, router, tenant, user?.id]);
 
   React.useEffect(() => {
-    const rawName = requestedProfileLabel || (activeProfileName || "").replace(/-/g, " ");
+    const rawName = requestedProfileLabel || (activeProfileName || "").replaceAll("-", " ");
     const key = normalizeProfileKey(rawName);
     const knownConfig = profileConfig[key] || profileConfig[activeProfileName || ""];
 
@@ -235,7 +284,7 @@ export default function ProfileLandingPage() {
         : homepageApi.list(),
     ])
       .then(([profilesResponse, homepagesResponse]) => {
-        const profileName = profileSlug((activeProfileName || "").replace(/-/g, " "));
+        const profileName = profileSlug((activeProfileName || "").replaceAll("-", " "));
         const selectedProfile = viewingAssignedProfile && profile?.id
           ? profile
           : requestedProfileId
@@ -290,7 +339,8 @@ export default function ProfileLandingPage() {
       })
       .finally(() => {
         if (active) setProfileHomeLoading(false);
-      });
+      })
+      .catch(logUnexpectedAsyncError);
     return () => {
       active = false;
     };
@@ -335,7 +385,7 @@ export default function ProfileLandingPage() {
       }
     };
 
-    fetchData();
+    fetchData().catch(logUnexpectedAsyncError);
     return () => {
       active = false;
     };

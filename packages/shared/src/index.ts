@@ -489,6 +489,22 @@ export function normalizePhone(raw: string): string {
   return raw.replace(/\s+/g, '');
 }
 
+export function isValidEmailFormat(value: string): boolean {
+  const atIndex = value.indexOf('@');
+  if (atIndex <= 0 || atIndex === value.length - 1 || value.indexOf('@', atIndex + 1) !== -1) return false;
+
+  const domainStart = atIndex + 1;
+  let hasDomainSeparator = false;
+  for (let index = 0; index < value.length; index += 1) {
+    const character = value[index];
+    if (character.trim() === '') return false;
+    if (index > domainStart && index < value.length - 1 && character === '.') {
+      hasDomainSeparator = true;
+    }
+  }
+  return hasDomainSeparator;
+}
+
 export const PHONE_REQUIRED_MESSAGE = 'Phone is required';
 export const PHONE_INVALID_MESSAGE = 'Enter a valid phone number with 10 to 15 digits.';
 

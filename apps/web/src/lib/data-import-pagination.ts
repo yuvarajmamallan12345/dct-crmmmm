@@ -28,7 +28,24 @@ export function filterImportRows<T>(
 }
 
 export function normalizeImportStatus(value: string): string {
-  const normalized = value.trim().toUpperCase().replace(/[^A-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+  const normalizedCharacters: string[] = [];
+  let inSeparator = false;
+  for (const character of value.trim().toUpperCase()) {
+    const isAsciiAlphaNumeric =
+      (character >= "A" && character <= "Z") || (character >= "0" && character <= "9");
+    if (isAsciiAlphaNumeric) {
+      normalizedCharacters.push(character);
+      inSeparator = false;
+    } else if (!inSeparator) {
+      normalizedCharacters.push("_");
+      inSeparator = true;
+    }
+  }
+  let start = 0;
+  let end = normalizedCharacters.length;
+  while (start < end && normalizedCharacters[start] === "_") start += 1;
+  while (end > start && normalizedCharacters[end - 1] === "_") end -= 1;
+  const normalized = normalizedCharacters.slice(start, end).join("");
   const aliases: Record<string, string> = {
     VISIT_SCHEDULED: "SITE_VISIT_SCHEDULED",
     SITE_VISIT_BOOKED: "SITE_VISIT_SCHEDULED",

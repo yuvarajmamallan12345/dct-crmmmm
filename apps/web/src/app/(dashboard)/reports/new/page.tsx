@@ -1378,9 +1378,24 @@ export default function NewReportPage() {
         >
           {!leftPanelCollapsed && (
             <div
+              role="separator"
+              aria-orientation="vertical"
               aria-label="Resize left panel"
-              title="Drag to resize or use Alt + arrow keys"
+              aria-valuemin={260}
+              aria-valuemax={760}
+              aria-valuenow={Math.round(leftPanelWidth)}
+              aria-valuetext={`${Math.round(leftPanelWidth)} pixels`}
+              tabIndex={0}
+              title="Drag to resize or use arrow keys"
               onMouseDown={handleLeftPanelResize}
+              onKeyDown={(event) => {
+                if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                event.preventDefault();
+                setLeftPanelWidth((width) =>
+                  Math.min(760, Math.max(260, width + (event.key === "ArrowRight" ? 16 : -16))),
+                );
+                setLeftPanelCollapsed(false);
+              }}
               className="absolute -right-1 top-0 z-20 hidden h-full w-3 cursor-col-resize items-center justify-center lg:flex"
             >
               <GripVertical className="h-4 w-4 text-slate-400" />
@@ -1773,20 +1788,25 @@ export default function NewReportPage() {
               {filters.map((filter, index) => (
                 <div
                   key={index}
-                  className="mb-2 cursor-pointer rounded-lg border-2 border-slate-300 bg-white p-2.5 shadow-sm transition hover:border-primary"
-                  onClick={() => openFilterEditor(filter.field, index)}
+                  className="mb-2 rounded-lg border-2 border-slate-300 bg-white p-2.5 shadow-sm transition hover:border-primary"
                 >
-                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-muted-foreground">
-                    <span className="truncate text-sm font-semibold text-slate-500">{index + 1}. {fieldLabel(filter.field)}</span>
+                  <div className="flex items-start justify-between gap-2">
                     <button
                       type="button"
-                      onClick={(event) => { event.stopPropagation(); setFilters((current) => current.filter((_, itemIndex) => itemIndex !== index)); setFilterExpression(""); }}
+                      className="min-w-0 flex-1 cursor-pointer text-left"
+                      onClick={() => openFilterEditor(filter.field, index)}
+                    >
+                      <span className="block truncate text-sm font-semibold text-slate-500">{index + 1}. {fieldLabel(filter.field)}</span>
+                      <span className="mt-1 block text-sm font-medium text-[#5c211d]">{filter.operator === "customRange" && typeof filter.value === "object" ? `${formatCustomDate(filter.value.start)} - ${formatCustomDate(filter.value.end)}` : relativeDateOperators.some((operator) => operator.value === filter.operator) ? relativeDateSummary(filter.operator) : `${operatorLabels[filter.operator] || filter.operator}${filter.operator !== "isBlank" && filter.operator !== "isNotBlank" ? ` ${formatFilterValue(filter.field, filter.value)}` : ""}`}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setFilters((current) => current.filter((_, itemIndex) => itemIndex !== index)); setFilterExpression(""); }}
                       aria-label="Remove filter"
                     >
                       <Trash2 className="h-4 w-4 text-red-500" />
                     </button>
                   </div>
-                  <div className="mt-1 text-sm font-medium text-[#5c211d]">{filter.operator === "customRange" && typeof filter.value === "object" ? `${formatCustomDate(filter.value.start)} - ${formatCustomDate(filter.value.end)}` : relativeDateOperators.some((operator) => operator.value === filter.operator) ? relativeDateSummary(filter.operator) : `${operatorLabels[filter.operator] || filter.operator}${filter.operator !== "isBlank" && filter.operator !== "isNotBlank" ? ` ${formatFilterValue(filter.field, filter.value)}` : ""}`}</div>
                 </div>
               ))}
               {filterEditorOpen && filterEditorIndex === null && filterDraft && (
@@ -2031,7 +2051,7 @@ export default function NewReportPage() {
                     ))}
                   </select>
                 ) : (
-                  <input type={fieldType(filterDraft.field).includes("number") ? "number" : fieldType(filterDraft.field).includes("date") ? "date" : "text"} value={typeof filterDraft.value === "object" ? "" : filterDraft.value} onChange={(event) => setFilterDraft({ ...filterDraft, value: event.target.value })} placeholder="Enter a value" className="h-9 w-full rounded-md border border-slate-500 px-3 text-[13px]" autoFocus />
+                  <input type={fieldType(filterDraft.field).includes("number") ? "number" : fieldType(filterDraft.field).includes("date") ? "date" : "text"} value={typeof filterDraft.value === "object" ? "" : filterDraft.value} onChange={(event) => setFilterDraft({ ...filterDraft, value: event.target.value })} placeholder="Enter a value" className="h-9 w-full rounded-md border border-slate-500 px-3 text-[13px]" />
                 )
               )}
               {relativeDateOperators.some((operator) => operator.value === filterDraft.operator) && <div className="rounded border bg-muted/50 px-3 py-2 text-sm text-muted-foreground">The date range is calculated from today when the report runs.</div>}
@@ -2260,7 +2280,7 @@ export default function NewReportPage() {
             </div>
             <form onSubmit={(event) => { event.preventDefault(); void createFolderFromPicker(); }} className="space-y-9 px-8 py-9 sm:px-12">
               <label className="block text-base font-medium text-slate-800"><span className="text-[#c9004b]">*</span> Folder Label
-                <input autoFocus value={newFolderName} onChange={(event) => setNewFolderName(event.target.value)} className="mt-3 h-9 w-full rounded-md border px-3 text-[13px] outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                <input value={newFolderName} onChange={(event) => setNewFolderName(event.target.value)} className="mt-3 h-9 w-full rounded-md border px-3 text-[13px] outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
               </label>
               <label className="block text-base font-medium text-slate-800"><span className="text-[#c9004b]">*</span> Folder Unique Name
                 <input value={newFolderUniqueName} onChange={(event) => setNewFolderUniqueName(event.target.value)} className="mt-3 h-9 w-full rounded-md border px-3 text-[13px] outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />

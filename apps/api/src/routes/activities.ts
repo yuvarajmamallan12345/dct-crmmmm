@@ -298,11 +298,7 @@ router.get('/', authorize('Activity', 'read'), async (req: AuthRequest, res: Res
         { notes: { contains: search as string, mode: 'insensitive' } },
       ];
     }
-    if (isCalendarQuery) {
-      where = applyScope(where, await getScopeClause(req.user!, 'activity'));
-    } else {
-      where = applyScope(where, await getScopeClause(req.user!, 'activity'));
-    }
+    where = applyScope(where, await getScopeClause(req.user!, 'activity'));
 
     const [activities, total] = await Promise.all([
       prisma.activity.findMany({
