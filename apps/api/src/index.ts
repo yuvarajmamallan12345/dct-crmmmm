@@ -83,6 +83,8 @@ import superAdminReportingRouter from './routes/superAdminReporting';
 import { warnForMissingRequiredPermissions } from './services/requiredPermissionCatalog';
 import { prisma } from '@dct-crm/db';
 import { apiErrorHandler, requestIdMiddleware, sendApiError } from './middleware/errorResponse';
+import emailManagementRouter from './routes/emailManagement';
+import { processEmailOutboxBatch } from './services/emailManagement';
 
 export const createApp = () => {
   installImpersonationAuditStamp();
@@ -194,6 +196,7 @@ export const createApp = () => {
   app.use('/api/integrations/telephony', telephonyWebhookRouter);
   app.use('/api/telephony', telephonyDialpadRouter);
   app.use('/api/setup/telephony', setupTelephonyRouter);
+  app.use('/api/setup/email-management', emailManagementRouter);
   app.use('/api/admin/companies/:tenantId/api-key', companyApiKeyRouter);
   app.use('/api/setup', setupCompanyApiKeyRouter);
   app.use('/api/super-admin/companies/:tenantId/telephony', companyTelephonyRouter);
@@ -282,6 +285,14 @@ if (require.main === module) {
   if (isPrimaryInstance) sweepPresence();
   const presenceTimer = setInterval(() => { if (isPrimaryInstance) sweepPresence(); }, 30_000);
   presenceTimer.unref();
+  const processEmailOutbox = () => {
+    void processEmailOutboxBatch(50).catch((error) => {
+      console.error('Email outbox processing error:', error instanceof Error ? error.message : 'unknown error');
+    });
+  };
+  if (isPrimaryInstance) processEmailOutbox();
+  const emailOutboxTimer = setInterval(() => { if (isPrimaryInstance) processEmailOutbox(); }, 15_000);
+  emailOutboxTimer.unref();
   const stopSiteVisitMissedScheduler = isPrimaryInstance ? startSiteVisitMissedScheduler() : () => undefined;
   const server = app.listen(PORT, () => {
     console.log(`DCT CRM API server running on port ${PORT}`);
@@ -293,6 +304,7 @@ if (require.main === module) {
     console.log(`Received ${signal}; shutting down API server`);
     clearInterval(overdueItemsTimer);
     clearInterval(presenceTimer);
+    clearInterval(emailOutboxTimer);
     stopSiteVisitMissedScheduler();
     const forceCloseTimer = setTimeout(() => {
       console.error('API shutdown timed out; closing active connections');

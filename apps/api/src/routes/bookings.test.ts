@@ -729,8 +729,21 @@ describe('GET /api/bookings/:bookingId', () => {
         lead: expect.objectContaining({
           select: expect.objectContaining({
             bookedBy: { select: { id: true, firstName: true, lastName: true } },
+            email: true,
+            status: true,
           }),
         }),
+        receipts: {
+          where: { tenantId: 'tenant-a' },
+          select: expect.objectContaining({
+            approvalStatus: true,
+            amount: true,
+            installmentIndex: true,
+          }),
+          orderBy: { createdAt: 'desc' },
+        },
+        project: expect.objectContaining({ select: expect.objectContaining({ possessionDate: true }) }),
+        unit: expect.objectContaining({ select: expect.objectContaining({ floor: true, buildupArea: true }) }),
       }),
     }));
   });

@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   listLeads: vi.fn(),
   filterOwners: vi.fn(),
   fields: vi.fn(),
+  statuses: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -24,7 +25,7 @@ vi.mock("@/contexts/auth-context", () => ({
 vi.mock("@/hooks/use-toast", () => ({ useToast: () => ({ toast: vi.fn() }) }));
 vi.mock("@/lib/api", () => ({
   impersonationMeta: () => null,
-  leadApi: { list: mocks.listLeads, filterOwners: mocks.filterOwners },
+  leadApi: { list: mocks.listLeads, filterOwners: mocks.filterOwners, statuses: mocks.statuses },
   objectDefinitionApi: { fields: mocks.fields },
 }));
 vi.mock("@/lib/telephony-client", () => ({
@@ -68,6 +69,10 @@ describe("Lead object filters", () => {
         { label: "Inactive source", value: "OLD", isActive: false },
       ],
     }] } });
+    mocks.statuses.mockResolvedValue({ data: { data: [
+      { status: "NEW", label: "New", enabled: true },
+      { status: "BOOKED", label: "Booked", enabled: true },
+    ] } });
   });
 
   it("uses configured statuses and actual visible Lead owners", async () => {
@@ -110,6 +115,23 @@ describe("Lead object filters", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Metadata unavailable");
     expect(within(screen.getByLabelText("Source")).getAllByRole("option")).toHaveLength(1);
+  });
+
+  it("loads enabled tenant statuses when the Lead status picklist has no options", async () => {
+    mocks.fields.mockResolvedValue({ data: { data: [{
+      name: "status",
+      fieldType: "picklist",
+      picklistValues: [],
+    }, {
+      name: "source",
+      fieldType: "picklist",
+      picklistValues: [],
+    }] } });
+    render(<LeadsPage />);
+
+    const status = screen.getByLabelText("Status");
+    expect(await within(status).findByRole("option", { name: "Booked" })).toHaveValue("BOOKED");
+    expect(mocks.statuses).toHaveBeenCalledOnce();
   });
 
   it("shows an error when Lead owners cannot be loaded", async () => {

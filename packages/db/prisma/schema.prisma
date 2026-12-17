@@ -75,6 +75,10 @@ model Tenant {
   notifications            Notification[]
   leads                    Lead[]
   leadStatusSettings       LeadStatusSetting[]
+  emailSettings            EmailSettings?
+  emailTemplates           EmailTemplate[]
+  emailLogs                EmailLog[]
+  emailOutbox              EmailOutbox[]
   companies                Company[]
   enquiries                Enquiry[]
   siteVisits               SiteVisit[]
@@ -638,6 +642,119 @@ model RecordTeamMember {
   @@unique([userId, objectName, recordId])
   @@index([tenantId, objectName, recordId])
   @@index([userId])
+}
+
+// ============================================
+// EMAIL MANAGEMENT
+// ============================================
+
+enum EmailCategory {
+  LEAD_WELCOME
+  BOOKING_CONFIRMATION
+  GENERAL
+}
+
+enum EmailDeliveryStatus {
+  PENDING
+  RETRYING
+  SENT
+  FAILED
+}
+
+model EmailSettings {
+  id                     String   @id @default(cuid())
+  tenantId               String   @unique
+  tenant                 Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  smtpHost               String
+  smtpPort               Int      @default(587)
+  smtpUsername           String
+  smtpPasswordEncrypted  String
+  smtpPasswordIv         String
+  smtpPasswordTag        String
+  encryptionKeyVersion   Int      @default(1)
+  companyName            String
+  companyEmail           String
+  isActive               Boolean  @default(true)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+  @@index([tenantId, isActive])
+}
+
+model EmailTemplate {
+  id          String       @id @default(cuid())
+  tenantId    String
+  tenant      Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name        String
+  category    EmailCategory
+  subject     String
+  htmlContent String
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  emailLogs   EmailLog[]
+  emailOutbox EmailOutbox[]
+
+  @@unique([tenantId, category, name])
+  @@index([tenantId, isActive])
+  @@index([tenantId, category, isActive])
+}
+
+model EmailLog {
+  id             String              @id @default(cuid())
+  tenantId       String
+  tenant         Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  templateId     String?
+  template       EmailTemplate?      @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  recipient      String
+  category       EmailCategory
+  referenceId    String?
+  subject        String
+  htmlContent    String
+  status         EmailDeliveryStatus @default(PENDING)
+  attempts       Int                 @default(0)
+  maxAttempts    Int                 @default(5)
+  nextRetryAt    DateTime?
+  lastError      String?
+  messageId      String?
+  idempotencyKey String?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  outbox         EmailOutbox?
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status])
+  @@index([tenantId, category, createdAt])
+  @@index([tenantId, referenceId])
+  @@index([nextRetryAt])
+}
+
+model EmailOutbox {
+  id             String              @id @default(cuid())
+  tenantId       String
+  tenant         Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  logId          String              @unique
+  log            EmailLog            @relation(fields: [logId], references: [id], onDelete: Cascade)
+  templateId     String?
+  template       EmailTemplate?      @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  recipient      String
+  category       EmailCategory
+  referenceId    String?
+  subject        String
+  htmlContent    String
+  status         EmailDeliveryStatus @default(PENDING)
+  attempts       Int                 @default(0)
+  maxAttempts    Int                 @default(5)
+  nextAttemptAt  DateTime            @default(now())
+  lastError      String?
+  messageId      String?
+  idempotencyKey String              @unique
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  @@index([tenantId, status, nextAttemptAt])
+  @@index([tenantId, category])
+  @@index([tenantId, referenceId])
+  @@index([status, nextAttemptAt])
 }
 
 // ============================================

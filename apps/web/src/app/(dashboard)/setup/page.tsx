@@ -14,7 +14,9 @@ import {
   Image,
   KeyRound,
   LayoutTemplate,
+  Mail,
   Phone,
+  UserRound,
   Settings,
   ShieldCheck,
   Users,
@@ -64,6 +66,8 @@ const groups = [
     description: "Connect the CRM to outside systems.",
     items: [
       { label: "Telephony", href: "/setup/integrations/telephony", icon: Phone },
+      { label: "Email Management", href: "/setup/integrations/email-management", icon: Mail },
+      { label: "Customer Portal", href: "/customer-portal", icon: UserRound },
       { label: "API access", href: "/setup/integrations/api-access", icon: KeyRound },
     ],
   },

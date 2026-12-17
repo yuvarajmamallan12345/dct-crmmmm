@@ -106,26 +106,54 @@ export default function LeadsPage() {
     setFilterOptionsError("");
     setStatusFilter("");
     setSourceFilter("");
+    const loadTenantStatuses = async () => {
+      try {
+        const response = await leadApi.statuses();
+        if (!Array.isArray(response.data.data)) throw new Error("Unable to load Lead statuses.");
+        if (active) {
+          setStatusOptions(response.data.data
+            .filter((status: { enabled?: boolean }) => status.enabled !== false)
+            .map((status: { status: string; label: string }) => ({
+              label: status.label,
+              value: status.status,
+            })));
+        }
+      } catch (cause) {
+        if (active) {
+          setFilterOptionsError((current) => current || (cause instanceof Error
+            ? cause.message
+            : "Unable to load Lead statuses."));
+        }
+      }
+    };
+
     objectDefinitionApi.fields("Lead")
-      .then((response) => {
+      .then(async (response) => {
         if (!Array.isArray(response.data.data)) throw new Error("Unable to load Lead filter options.");
         const fields: LeadPicklistField[] = response.data.data;
         const status = fields.find((field) => field.name === "status" && field.fieldType === "picklist");
         const source = fields.find((field) => field.name === "source" && field.fieldType === "picklist");
+        const configuredStatuses = (status?.picklistValues || [])
+          .filter((option) => option.isActive !== false)
+          .map((option) => ({ label: option.label, value: option.value }));
         if (active) {
-          setStatusOptions((status?.picklistValues || [])
-            .filter((option) => option.isActive !== false)
-            .map((option) => ({ label: option.label, value: option.value })));
+          setStatusOptions(configuredStatuses);
           setSourceOptions((source?.picklistValues || [])
             .filter((option) => option.isActive !== false)
             .map((option) => ({ label: option.label, value: option.value })));
-          if (!status || !source) {
-            setFilterOptionsError(`Lead ${[!status && "Status", !source && "Source"].filter(Boolean).join(" and ")} field is unavailable for this account.`);
+          if (!source) {
+            setFilterOptionsError("Lead source field is unavailable for this account.");
           }
         }
+        if (configuredStatuses.length === 0 || !status) {
+          await loadTenantStatuses();
+        }
       })
-      .catch((cause: unknown) => {
-        if (active) setFilterOptionsError(cause instanceof Error ? cause.message : "Unable to load Lead filter options.");
+      .catch(async (cause: unknown) => {
+        if (active) {
+          setFilterOptionsError(cause instanceof Error ? cause.message : "Unable to load Lead filter options.");
+        }
+        await loadTenantStatuses();
       });
     return () => { active = false; };
   }, [tenant?.id, user?.id]);

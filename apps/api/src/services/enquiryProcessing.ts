@@ -48,6 +48,7 @@ import {
   salesforceSourceAlias,
   siteVisitCreatedRuleWrites,
 } from './salesforceLeadRules';
+import { queueLeadWelcomeEmail } from './emailManagement';
 
 export type EnquiryAction =
   | 'NEW_LEAD'
@@ -1149,9 +1150,24 @@ export async function processLeadEnquiry(
       enquiry,
     };
   };
-  return options.transaction
+  const result = await (options.transaction
     ? processInTransaction(options.transaction)
-    : prisma.$transaction(processInTransaction);
+    : prisma.$transaction(processInTransaction));
+  if (!options.transaction && result.action === 'NEW_LEAD') {
+    try {
+      await queueLeadWelcomeEmail({
+        tenantId: input.tenantId,
+        leadId: result.leadId,
+        leadNumber: result.lead?.leadNumber,
+        firstName: result.lead?.firstName,
+        lastName: result.lead?.lastName || '',
+        email: result.lead?.email,
+      });
+    } catch (error) {
+      console.error('Lead welcome email enqueue failed:', error instanceof Error ? error.message : 'unknown error');
+    }
+  }
+  return result;
 }
 
 export async function processLeadEnquiryBatch(
@@ -1359,5 +1375,23 @@ export async function processLeadEnquiryBatch(
     }
   };
 
-  return processBatch(inputs);
+  const results = await processBatch(inputs);
+  for (let index = 0; index < results.length; index += 1) {
+    const result = results[index];
+    if (result.action !== 'NEW_LEAD') continue;
+    const input = inputs[index];
+    try {
+      await queueLeadWelcomeEmail({
+        tenantId: input.tenantId,
+        leadId: result.leadId,
+        leadNumber: result.lead?.leadNumber,
+        firstName: result.lead?.firstName,
+        lastName: result.lead?.lastName || '',
+        email: result.lead?.email,
+      });
+    } catch (error) {
+      console.error('Lead welcome email enqueue failed:', error instanceof Error ? error.message : 'unknown error');
+    }
+  }
+  return results;
 }

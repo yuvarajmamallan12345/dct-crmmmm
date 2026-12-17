@@ -1079,6 +1079,35 @@ export const searchApi = {
 };
 
 // Analytics API
+export const emailManagementApi = {
+  dashboard: (tenantId?: string) =>
+    api.get<ApiResponse>('/api/setup/email-management/dashboard', { params: tenantId ? { tenantId } : undefined }),
+  getSettings: (tenantId?: string) =>
+    api.get<ApiResponse>('/api/setup/email-management/settings', { params: tenantId ? { tenantId } : undefined }),
+  saveSettings: (data: Record<string, unknown>, tenantId?: string) =>
+    api.put<ApiResponse>('/api/setup/email-management/settings', data, { params: tenantId ? { tenantId } : undefined }),
+  testSmtp: (tenantId?: string) =>
+    api.post<ApiResponse>('/api/setup/email-management/settings/test', {}, { params: tenantId ? { tenantId } : undefined }),
+  templates: (tenantId?: string) =>
+    api.get<ApiResponse>('/api/setup/email-management/templates', { params: tenantId ? { tenantId } : undefined }),
+  createTemplate: (data: Record<string, unknown>, tenantId?: string) =>
+    api.post<ApiResponse>('/api/setup/email-management/templates', data, { params: tenantId ? { tenantId } : undefined }),
+  updateTemplate: (id: string, data: Record<string, unknown>, tenantId?: string) =>
+    api.put<ApiResponse>(`/api/setup/email-management/templates/${id}`, data, { params: tenantId ? { tenantId } : undefined }),
+  deleteTemplate: (id: string, tenantId?: string) =>
+    api.delete<ApiResponse>(`/api/setup/email-management/templates/${id}`, { params: tenantId ? { tenantId } : undefined }),
+  previewTemplate: (id: string, tenantId?: string) =>
+    api.post<ApiResponse>(`/api/setup/email-management/templates/${id}/preview`, {}, { params: tenantId ? { tenantId } : undefined }),
+  testTemplate: (id: string, recipient?: string, tenantId?: string) =>
+    api.post<ApiResponse>(`/api/setup/email-management/templates/${id}/test`, { recipient }, { params: tenantId ? { tenantId } : undefined }),
+  history: (params: Record<string, string | number>, tenantId?: string) =>
+    api.get<ApiResponse>('/api/setup/email-management/history', { params: { ...params, ...(tenantId ? { tenantId } : {}) } }),
+  send: (data: Record<string, unknown>, tenantId?: string) =>
+    api.post<ApiResponse>('/api/setup/email-management/send', data, { params: tenantId ? { tenantId } : undefined }),
+  retry: (id: string, tenantId?: string) =>
+    api.post<ApiResponse>(`/api/setup/email-management/history/${id}/retry`, {}, { params: tenantId ? { tenantId } : undefined }),
+};
+
 export const telephonySettingsApi = {
   get: (tenantId?: string) =>
     api.get<ApiResponse>('/api/setup/telephony', { params: tenantId ? { tenantId } : undefined }),

@@ -47,5 +47,8 @@
     "prisma@5.22.0": true,
     "unrs-resolver@1.12.2": true,
     "fsevents@2.3.3": true
+  },
+  "dependencies": {
+    "@next/swc-win32-x64-msvc": "^14.2.3"
   }
 }
